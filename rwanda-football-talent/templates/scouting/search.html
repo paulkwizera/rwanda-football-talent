@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Find players{% endblock %}
+{% block content %}
+<h1>Find players</h1>
+<div class="search-layout">
+  <aside class="card filters">
+    <form method="get">
+      {% include "includes/form_fields.html" %}
+      <button type="submit" class="btn btn-block">Search</button>
+      <a href="{% url 'scouting:search' %}" class="muted center block">Clear filters</a>
+    </form>
+  </aside>
+
+  <section>
+    <p class="muted">{{ total }} player{{ total|pluralize }} found</p>
+    <div class="results">
+      {% for player in page %}
+        <a href="{% url 'players:detail' player.pk %}" class="card result">
+          {% if player.photo %}
+            <img src="{{ player.photo.url }}" alt="" class="avatar avatar-small">
+          {% else %}
+            <div class="avatar avatar-small avatar-empty">{{ player.user.first_name|first|default:"?" }}</div>
+          {% endif %}
+          <div class="result-body">
+            <h3>{{ player.user.get_full_name|default:player.user.username }}</h3>
+            <p class="muted">{{ player.get_position_display }} · {{ player.age }} yrs · {{ player.height_cm }} cm · {{ player.get_preferred_foot_display }} foot</p>
+            <p>📍 {{ player.training_pitch }}, {{ player.get_district_display }}</p>
+          </div>
+          {% if player.open_to_trials %}<span class="badge">Trials</span>{% endif %}
+        </a>
+      {% empty %}
+        <div class="card empty">No players match these filters yet. Try widening the age range or district.</div>
+      {% endfor %}
+    </div>
+
+    {% if page.has_other_pages %}
+      <nav class="pagination">
+        {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+      </nav>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

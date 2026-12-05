@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Every young Rwandan footballer deserves to be seen.</h1>
+  <p class="lead">Players create a free profile. Scouts and academies search by age, position, height and district, then come and watch them train.</p>
+  <div class="hero-actions">
+    <a href="{% url 'accounts:signup_role' 'player' %}" class="btn">I'm a player</a>
+    <a href="{% url 'accounts:signup' %}" class="btn btn-outline">I'm a scout or academy</a>
+  </div>
+  <div class="stats">
+    <div><strong>{{ player_count }}</strong><span>players registered</span></div>
+    <div><strong>{{ recruiter_count }}</strong><span>scouts &amp; academies</span></div>
+    <div><strong>30</strong><span>districts covered</span></div>
+  </div>
+</section>
+
+<section class="steps">
+  <div class="card">
+    <span class="step-num">1</span>
+    <h3>Register</h3>
+    <p>Add your age, height, weight, position and the pitch where you train.</p>
+  </div>
+  <div class="card">
+    <span class="step-num">2</span>
+    <h3>Get found</h3>
+    <p>Scouts and academies filter players to find exactly who they need.</p>
+  </div>
+  <div class="card">
+    <span class="step-num">3</span>
+    <h3>Get invited</h3>
+    <p>They visit your pitch to watch you play, and invite you for trials.</p>
+  </div>
+</section>
+{% endblock %}

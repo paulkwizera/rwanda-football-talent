@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ player.user.get_full_name|default:player.user.username }}{% endblock %}
+{% block content %}
+<article class="profile">
+  <div class="profile-head card">
+    {% if player.photo %}
+      <img src="{{ player.photo.url }}" alt="Photo of {{ player.user.get_full_name }}" class="avatar">
+    {% else %}
+      <div class="avatar avatar-empty">{{ player.user.first_name|first|default:"?" }}</div>
+    {% endif %}
+    <div>
+      <h1>{{ player.user.get_full_name|default:player.user.username }}</h1>
+      <p class="muted">{{ player.get_position_display }}{% if player.current_team %} · {{ player.current_team }}{% endif %}</p>
+      {% if player.open_to_trials %}<span class="badge">Open to trials</span>{% endif %}
+      {% if is_owner and not player.is_visible %}<span class="badge badge-grey">Hidden from scouts</span>{% endif %}
+    </div>
+    {% if is_owner %}<a href="{% url 'players:edit_profile' %}" class="btn btn-small btn-outline push-right">Edit</a>{% endif %}
+  </div>
+
+  <div class="facts">
+    <div class="fact"><span>Age</span><strong>{{ player.age }}</strong></div>
+    <div class="fact"><span>Height</span><strong>{{ player.height_cm }} cm</strong></div>
+    <div class="fact"><span>Weight</span><strong>{{ player.weight_kg }} kg</strong></div>
+    <div class="fact"><span>Foot</span><strong>{{ player.get_preferred_foot_display }}</strong></div>
+    <div class="fact"><span>Nationality</span><strong>{{ player.nationality }}</strong></div>
+    <div class="fact"><span>District</span><strong>{{ player.get_district_display }}</strong></div>
+  </div>
+
+  <div class="card">
+    <h2>Where to watch</h2>
+    <p>📍 {{ player.training_pitch }}</p>
+    {% if player.training_days %}<p>🗓️ {{ player.training_days }}</p>{% endif %}
+    {% if player.secondary_position %}<p>Can also play: {{ player.get_secondary_position_display }}</p>{% endif %}
+  </div>
+
+  {% if player.bio %}
+  <div class="card">
+    <h2>About</h2>
+    <p>{{ player.bio|linebreaksbr }}</p>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <h2>Contact</h2>
+    {% if can_see_contact %}
+      {% if player.is_minor %}
+        <p class="muted">This player is under 18. Please contact their parent or guardian.</p>
+        <p><strong>{{ player.guardian_name }}</strong> · {{ player.guardian_phone }}</p>
+      {% else %}
+        <p>{{ player.user.phone|default:"No phone added" }}{% if player.user.email %} · {{ player.user.email }}{% endif %}</p>
+      {% endif %}
+    {% else %}
+      <p class="muted">Contact details are shown to verified scouts and academies only. Your account is waiting for verification by our team.</p>
+    {% endif %}
+  </div>
+</article>
+{% endblock %}

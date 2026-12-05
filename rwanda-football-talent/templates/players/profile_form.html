@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My football profile{% endblock %}
+{% block content %}
+<div class="narrow card">
+  <h1>My football profile</h1>
+  <p class="muted">Scouts use these details to find you. If you are under 18, add a parent or guardian — scouts will contact them first.</p>
+  <form method="post" enctype="multipart/form-data" class="grid-form">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button type="submit" class="btn btn-block">Save profile</button>
+  </form>
+</div>
+{% endblock %}

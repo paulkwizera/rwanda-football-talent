@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<h1 class="center">Who are you?</h1>
+<div class="choice-grid">
+  <a class="card choice" href="{% url 'accounts:signup_role' 'player' %}">
+    <span class="choice-icon">🏃🏾</span>
+    <h3>Player</h3>
+    <p>Create your football profile so scouts can find you.</p>
+  </a>
+  <a class="card choice" href="{% url 'accounts:signup_role' 'scout' %}">
+    <span class="choice-icon">🔎</span>
+    <h3>Scout</h3>
+    <p>Search for talented players across Rwanda.</p>
+  </a>
+  <a class="card choice" href="{% url 'accounts:signup_role' 'academy' %}">
+    <span class="choice-icon">🏟️</span>
+    <h3>Academy / Club</h3>
+    <p>Find players for your academy and invite them to trials.</p>
+  </a>
+</div>
+{% endblock %}

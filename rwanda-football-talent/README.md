@@ -1,0 +1,92 @@
+# ⚽ Impano Football
+
+A talent platform for young footballers in Rwanda.
+
+- **Players** register and add their basics: age, height, weight, nationality, position, preferred foot, district and the pitch where they train.
+- **Scouts and academies** search players by position, age range, height, district, foot and more. Then they visit the player's pitch to watch them train.
+- **Coming next:** player highlight videos, messaging and trial invitations, and training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
+
+> "Impano" is a working name. Rename it whenever you like.
+
+## Tech stack
+
+- Python 3.10+ and Django 5.2
+- Server-rendered HTML templates and plain CSS (no heavy frameworks, so pages load fast on mobile data)
+- SQLite for development
+
+## Getting started
+
+```bash
+# 1. Clone and enter the project
+git clone https://github.com/<your-username>/rwanda-football-talent.git
+cd rwanda-football-talent
+
+# 2. Create a virtual environment
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# macOS / Linux:
+source venv/bin/activate
+
+# 3. Install dependencies
+pip install -r requirements.txt
+
+# 4. Create the database
+python manage.py makemigrations accounts players scouting
+python manage.py migrate
+
+# 5. Create an admin account (to verify scouts)
+python manage.py createsuperuser
+
+# 6. Run it
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000.
+
+Run the tests with:
+
+```bash
+python manage.py test
+```
+
+## How it works
+
+| Who | Can do |
+|---|---|
+| Player | Sign up, fill in their football profile, hide or show it from searches |
+| Scout / Academy | Sign up, add their organisation, search and filter players, view profiles |
+| Verified Scout / Academy | Everything above, plus see players' contact details |
+| Admin | Verify scouts and academies at `/admin/` (tick **Is verified**) |
+
+### Protecting young players
+
+Most players on the platform will be under 18, so a few rules are built in from the start:
+
+- Players under 18 must add a parent or guardian name and phone number.
+- For under-18 players, scouts see the **guardian's** contact, not the player's.
+- Contact details are shown only to scouts and academies an admin has verified.
+- Players can hide their profile from searches at any time.
+- Only the training pitch is shown, never a home address.
+
+## Project structure
+
+```
+config/      settings, main URLs, home page view
+accounts/    custom User model with roles (player, scout, academy), sign up and log in
+players/     player profile model, form and pages
+scouting/    scout/academy profile and the player search
+templates/   HTML templates
+static/css/  styles
+```
+
+## Daily workflow
+
+```bash
+git pull
+# ... make your change for the day (see ROADMAP.md) ...
+python manage.py test
+git add .
+git commit -m "Short description of what you did"
+git push
+```

@@ -1,0 +1,48 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Impano Football{% endblock %} · Rwanda's young talent</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="{% url 'home' %}" class="brand"><span class="ball">⚽</span> Impano<strong>Football</strong></a>
+      <nav class="nav">
+        {% if user.is_authenticated %}
+          {% if user.is_player %}
+            <a href="{% url 'players:my_profile' %}">My profile</a>
+          {% elif user.is_recruiter %}
+            <a href="{% url 'scouting:search' %}">Find players</a>
+            <a href="{% url 'scouting:edit_profile' %}">My organisation</a>
+          {% endif %}
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="link-button">Log out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}">Log in</a>
+          <a href="{% url 'accounts:signup' %}" class="btn btn-small">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="message {{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">Built for every young footballer in Rwanda 🇷🇼</div>
+  </footer>
+</body>
+</html>
