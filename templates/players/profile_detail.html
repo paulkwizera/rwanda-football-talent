@@ -1,57 +1,136 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ player.user.get_full_name|default:player.user.username }}{% endblock %}
 {% block content %}
 <article class="profile">
-  <div class="profile-head card">
-    {% if player.photo %}
-      <img src="{{ player.photo.url }}" alt="Photo of {{ player.user.get_full_name }}" class="avatar">
-    {% else %}
-      <div class="avatar avatar-empty">{{ player.user.first_name|first|default:"?" }}</div>
-    {% endif %}
-    <div>
-      <h1>{{ player.user.get_full_name|default:player.user.username }}</h1>
-      <p class="muted">{{ player.get_position_display }}{% if player.current_team %} · {{ player.current_team }}{% endif %}</p>
-      {% if player.open_to_trials %}<span class="badge">Open to trials</span>{% endif %}
-      {% if is_owner and not player.is_visible %}<span class="badge badge-grey">Hidden from scouts</span>{% endif %}
-    </div>
-    {% if is_owner %}<a href="{% url 'players:edit_profile' %}" class="btn btn-small btn-outline push-right">Edit</a>{% endif %}
-  </div>
-
-  <div class="facts">
-    <div class="fact"><span>Age</span><strong>{{ player.age }}</strong></div>
-    <div class="fact"><span>Height</span><strong>{{ player.height_cm }} cm</strong></div>
-    <div class="fact"><span>Weight</span><strong>{{ player.weight_kg }} kg</strong></div>
-    <div class="fact"><span>Foot</span><strong>{{ player.get_preferred_foot_display }}</strong></div>
-    <div class="fact"><span>Nationality</span><strong>{{ player.nationality }}</strong></div>
-    <div class="fact"><span>District</span><strong>{{ player.get_district_display }}</strong></div>
-  </div>
-
-  <div class="card">
-    <h2>Where to watch</h2>
-    <p>📍 {{ player.training_pitch }}</p>
-    {% if player.training_days %}<p>🗓️ {{ player.training_days }}</p>{% endif %}
-    {% if player.secondary_position %}<p>Can also play: {{ player.get_secondary_position_display }}</p>{% endif %}
-  </div>
-
-  {% if player.bio %}
-  <div class="card">
-    <h2>About</h2>
-    <p>{{ player.bio|linebreaksbr }}</p>
-  </div>
-  {% endif %}
-
-  <div class="card">
-    <h2>Contact</h2>
-    {% if can_see_contact %}
-      {% if player.is_minor %}
-        <p class="muted">This player is under 18. Please contact their parent or guardian.</p>
-        <p><strong>{{ player.guardian_name }}</strong> · {{ player.guardian_phone }}</p>
+  <header class="profile-hero">
+    <div class="cover">
+      {% if player.cover_photo %}
+        <img src="{{ player.cover_photo.url }}" alt="Cover picture of {{ player.user.get_full_name }}">
       {% else %}
-        <p>{{ player.user.phone|default:"No phone added" }}{% if player.user.email %} · {{ player.user.email }}{% endif %}</p>
+        <img src="{% static 'img/cover-default.svg' %}" alt="">
       {% endif %}
-    {% else %}
-      <p class="muted">Contact details are shown to verified scouts and academies only. Your account is waiting for verification by our team.</p>
-    {% endif %}
+      {% if is_owner %}
+        <a href="{% url 'players:edit_profile' %}#photos" class="cover-edit">{% include "includes/icon.html" with name="camera" %} {% if player.cover_photo %}Change cover{% else %}Add a cover picture{% endif %}</a>
+      {% endif %}
+    </div>
+
+    <div class="container profile-id">
+      <div class="avatar-wrap">
+        {% if player.photo %}
+          <img src="{{ player.photo.url }}" alt="Profile picture of {{ player.user.get_full_name }}" class="avatar avatar-xl">
+        {% else %}
+          <div class="avatar avatar-xl avatar-empty">{{ player.user.first_name|first|default:"?" }}{{ player.user.last_name|first }}</div>
+        {% endif %}
+        {% if is_owner %}
+          <a href="{% url 'players:edit_profile' %}#photos" class="avatar-edit" title="Change profile picture">{% include "includes/icon.html" with name="camera" %}</a>
+        {% endif %}
+      </div>
+
+      <div class="profile-name">
+        <h1>{{ player.user.get_full_name|default:player.user.username }}</h1>
+        <p class="profile-sub">
+          <span class="chip chip-green">{{ player.get_position_display }}</span>
+          {% if player.current_team %}<span>{{ player.current_team }}</span>{% endif %}
+          <span class="with-icon">{% include "includes/icon.html" with name="pin" %} {{ player.get_district_display }}</span>
+        </p>
+        <div class="badges">
+          {% if player.open_to_trials %}<span class="badge">{% include "includes/icon.html" with name="check" %} Open to trials</span>{% endif %}
+          {% if is_owner and not player.is_visible %}<span class="badge badge-grey">{% include "includes/icon.html" with name="eye-off" %} Hidden from scouts</span>{% endif %}
+        </div>
+      </div>
+
+      {% if is_owner %}
+        <a href="{% url 'players:edit_profile' %}" class="btn btn-outline profile-action">{% include "includes/icon.html" with name="edit" %} Edit profile</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="stat-strip">
+      <div class="stat">{% include "includes/icon.html" with name="cake" %}<span>Age</span><strong>{{ player.age }}</strong></div>
+      <div class="stat">{% include "includes/icon.html" with name="ruler" %}<span>Height</span><strong>{{ player.height_cm }}<small> cm</small></strong></div>
+      <div class="stat">{% include "includes/icon.html" with name="scale" %}<span>Weight</span><strong>{{ player.weight_kg }}<small> kg</small></strong></div>
+      <div class="stat">{% include "includes/icon.html" with name="boot" %}<span>Foot</span><strong>{{ player.get_preferred_foot_display }}</strong></div>
+      <div class="stat">{% include "includes/icon.html" with name="flag" %}<span>Nationality</span><strong>{{ player.nationality }}</strong></div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="profile-main">
+        <section class="card">
+          <h2>About</h2>
+          {% if player.bio %}
+            <p>{{ player.bio|linebreaksbr }}</p>
+          {% elif is_owner %}
+            <p class="muted">Tell scouts about your game. <a href="{% url 'players:edit_profile' %}">Add a short bio</a>.</p>
+          {% else %}
+            <p class="muted">No bio yet.</p>
+          {% endif %}
+        </section>
+
+        <section class="card watch-card">
+          <h2>Where to watch</h2>
+          <div class="watch-row">
+            <span class="watch-icon">{% include "includes/icon.html" with name="pin" %}</span>
+            <div><strong>{{ player.training_pitch }}</strong><br><span class="muted">{{ player.get_district_display }} district</span></div>
+          </div>
+          {% if player.training_days %}
+          <div class="watch-row">
+            <span class="watch-icon">{% include "includes/icon.html" with name="calendar" %}</span>
+            <div><strong>{{ player.training_days }}</strong><br><span class="muted">Training times</span></div>
+          </div>
+          {% endif %}
+          <a class="btn btn-small btn-outline" target="_blank" rel="noopener"
+             href="https://www.google.com/maps/search/?api=1&amp;query={{ player.training_pitch|urlencode }}%2C%20{{ player.get_district_display|urlencode }}%2C%20Rwanda">
+            {% include "includes/icon.html" with name="map" %} Open in Google Maps
+          </a>
+        </section>
+      </div>
+
+      <aside class="profile-side">
+        <section class="card position-card">
+          <h2>Position</h2>
+          <svg viewBox="0 0 100 150" class="mini-pitch" role="img" aria-label="Plays as {{ player.get_position_display }}">
+            <rect width="100" height="150" rx="4" fill="#2a7d50"/>
+            <g fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1">
+              <rect x="5" y="5" width="90" height="140"/>
+              <line x1="5" y1="75" x2="95" y2="75"/>
+              <circle cx="50" cy="75" r="12"/>
+              <rect x="25" y="5" width="50" height="20"/>
+              <rect x="25" y="125" width="50" height="20"/>
+            </g>
+            {% if player.secondary_spot %}
+              <circle cx="{{ player.secondary_spot.0 }}" cy="{{ player.secondary_spot.1 }}" r="6" fill="#00a1de" stroke="#fff" stroke-width="1.5"/>
+            {% endif %}
+            {% if player.primary_spot %}
+              <circle cx="{{ player.primary_spot.0 }}" cy="{{ player.primary_spot.1 }}" r="11" fill="#fad201" opacity=".35"/>
+              <circle cx="{{ player.primary_spot.0 }}" cy="{{ player.primary_spot.1 }}" r="7" fill="#fad201" stroke="#fff" stroke-width="1.5"/>
+            {% endif %}
+          </svg>
+          <ul class="legend">
+            <li><span class="dot dot-yellow"></span>{{ player.get_position_display }}</li>
+            {% if player.secondary_position %}<li><span class="dot dot-blue"></span>{{ player.get_secondary_position_display }}</li>{% endif %}
+          </ul>
+        </section>
+
+        <section class="card contact-card">
+          <h2>Contact</h2>
+          {% if can_see_contact %}
+            {% if player.is_minor %}
+              <p class="notice">{% include "includes/icon.html" with name="shield" %} Under 18: please contact their parent or guardian.</p>
+              <p class="with-icon">{% include "includes/icon.html" with name="user" %} <strong>{{ player.guardian_name }}</strong></p>
+              <p class="with-icon">{% include "includes/icon.html" with name="phone" %} <a href="tel:{{ player.guardian_phone }}">{{ player.guardian_phone }}</a></p>
+            {% else %}
+              {% if player.user.phone %}<p class="with-icon">{% include "includes/icon.html" with name="phone" %} <a href="tel:{{ player.user.phone }}">{{ player.user.phone }}</a></p>{% endif %}
+              {% if player.user.email %}<p class="with-icon">{% include "includes/icon.html" with name="mail" %} <a href="mailto:{{ player.user.email }}">{{ player.user.email }}</a></p>{% endif %}
+              {% if not player.user.phone and not player.user.email %}<p class="muted">No contact details added yet.</p>{% endif %}
+            {% endif %}
+          {% else %}
+            <p class="notice">{% include "includes/icon.html" with name="shield" %} Contact details are shown to verified scouts and academies only. Your account is waiting for verification.</p>
+          {% endif %}
+        </section>
+      </aside>
+    </div>
   </div>
 </article>
 {% endblock %}

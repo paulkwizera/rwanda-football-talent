@@ -4,18 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Impano Football{% endblock %} · Rwanda's young talent</title>
+  <meta name="description" content="Young Rwandan footballers create a profile. Scouts and academies find them, watch them train and invite them to trials.">
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="{% url 'home' %}" class="brand"><span class="ball">⚽</span> Impano<strong>Football</strong></a>
+      <a href="{% url 'home' %}" class="brand">
+        <img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34">
+        <span>Impano<strong>Football</strong></span>
+      </a>
       <nav class="nav">
         {% if user.is_authenticated %}
           {% if user.is_player %}
-            <a href="{% url 'players:my_profile' %}">My profile</a>
+            <a href="{% url 'players:my_profile' %}" class="nav-user">
+              {% if user.player_profile.photo %}
+                <img src="{{ user.player_profile.photo.url }}" alt="" class="nav-avatar">
+              {% else %}
+                <span class="nav-avatar nav-avatar-empty">{{ user.first_name|first|default:"?" }}</span>
+              {% endif %}
+              My profile
+            </a>
           {% elif user.is_recruiter %}
-            <a href="{% url 'scouting:search' %}">Find players</a>
+            <a href="{% url 'scouting:search' %}">{% include "includes/icon.html" with name="search" %} Find players</a>
             <a href="{% url 'scouting:edit_profile' %}">My organisation</a>
           {% endif %}
           <form method="post" action="{% url 'accounts:logout' %}" class="inline">
@@ -24,25 +36,31 @@
           </form>
         {% else %}
           <a href="{% url 'accounts:login' %}">Log in</a>
-          <a href="{% url 'accounts:signup' %}" class="btn btn-small">Sign up</a>
+          <a href="{% url 'accounts:signup' %}" class="btn btn-small btn-yellow">Sign up free</a>
         {% endif %}
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main>
     {% if messages %}
-      <ul class="messages">
-        {% for message in messages %}
-          <li class="message {{ message.tags }}">{{ message }}</li>
-        {% endfor %}
-      </ul>
+      <div class="container">
+        <ul class="messages">
+          {% for message in messages %}
+            <li class="message {{ message.tags }}">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      </div>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
 
   <footer class="footer">
-    <div class="container">Built for every young footballer in Rwanda 🇷🇼</div>
+    <div class="container footer-inner">
+      <span class="brand brand-small"><img src="{% static 'img/logo.svg' %}" alt="" width="24" height="24"><span>Impano<strong>Football</strong></span></span>
+      <span>Built for every young footballer in Rwanda 🇷🇼</span>
+    </div>
   </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

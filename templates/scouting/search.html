@@ -1,45 +1,67 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Find players{% endblock %}
 {% block content %}
-<h1>Find players</h1>
-<div class="search-layout">
-  <aside class="card filters">
-    <form method="get">
-      {% include "includes/form_fields.html" %}
-      <button type="submit" class="btn btn-block">Search</button>
-      <a href="{% url 'scouting:search' %}" class="muted center block">Clear filters</a>
-    </form>
-  </aside>
+<div class="container section-tight">
+  <div class="page-head">
+    <h1>Find players</h1>
+    <p class="muted">{{ total }} player{{ total|pluralize }} match your search</p>
+  </div>
 
-  <section>
-    <p class="muted">{{ total }} player{{ total|pluralize }} found</p>
-    <div class="results">
-      {% for player in page %}
-        <a href="{% url 'players:detail' player.pk %}" class="card result">
-          {% if player.photo %}
-            <img src="{{ player.photo.url }}" alt="" class="avatar avatar-small">
-          {% else %}
-            <div class="avatar avatar-small avatar-empty">{{ player.user.first_name|first|default:"?" }}</div>
-          {% endif %}
-          <div class="result-body">
-            <h3>{{ player.user.get_full_name|default:player.user.username }}</h3>
-            <p class="muted">{{ player.get_position_display }} · {{ player.age }} yrs · {{ player.height_cm }} cm · {{ player.get_preferred_foot_display }} foot</p>
-            <p>📍 {{ player.training_pitch }}, {{ player.get_district_display }}</p>
+  <div class="search-layout">
+    <aside class="card filters">
+      <h2 class="filters-title">{% include "includes/icon.html" with name="search" %} Filters</h2>
+      <form method="get">
+        {% include "includes/form_fields.html" %}
+        <button type="submit" class="btn btn-block">Search</button>
+        <a href="{% url 'scouting:search' %}" class="muted center block">Clear filters</a>
+      </form>
+    </aside>
+
+    <section>
+      <div class="player-grid">
+        {% for player in page %}
+          <a href="{% url 'players:detail' player.pk %}" class="player-card">
+            <div class="player-card-cover">
+              {% if player.cover_photo %}
+                <img src="{{ player.cover_photo.url }}" alt="" loading="lazy">
+              {% else %}
+                <img src="{% static 'img/cover-default.svg' %}" alt="" loading="lazy">
+              {% endif %}
+              {% if player.open_to_trials %}<span class="badge badge-on-cover">Open to trials</span>{% endif %}
+            </div>
+            <div class="player-card-body">
+              {% if player.photo %}
+                <img src="{{ player.photo.url }}" alt="" class="avatar avatar-md" loading="lazy">
+              {% else %}
+                <div class="avatar avatar-md avatar-empty">{{ player.user.first_name|first|default:"?" }}{{ player.user.last_name|first }}</div>
+              {% endif %}
+              <h3>{{ player.user.get_full_name|default:player.user.username }}</h3>
+              <span class="chip chip-green">{{ player.get_position_display }}</span>
+              <div class="mini-stats">
+                <span><strong>{{ player.age }}</strong> yrs</span>
+                <span><strong>{{ player.height_cm }}</strong> cm</span>
+                <span><strong>{{ player.get_preferred_foot_display }}</strong> foot</span>
+              </div>
+              <p class="with-icon muted small">{% include "includes/icon.html" with name="pin" %} {{ player.training_pitch }}, {{ player.get_district_display }}</p>
+            </div>
+          </a>
+        {% empty %}
+          <div class="card empty">
+            {% include "includes/icon.html" with name="search" %}
+            <p>No players match these filters yet. Try widening the age range or choosing another district.</p>
           </div>
-          {% if player.open_to_trials %}<span class="badge">Trials</span>{% endif %}
-        </a>
-      {% empty %}
-        <div class="card empty">No players match these filters yet. Try widening the age range or district.</div>
-      {% endfor %}
-    </div>
+        {% endfor %}
+      </div>
 
-    {% if page.has_other_pages %}
-      <nav class="pagination">
-        {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
-        <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
-        {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
-      </nav>
-    {% endif %}
-  </section>
+      {% if page.has_other_pages %}
+        <nav class="pagination">
+          {% if page.has_previous %}<a class="btn btn-small btn-outline" href="?{{ querystring }}&amp;page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+          <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="btn btn-small btn-outline" href="?{{ querystring }}&amp;page={{ page.next_page_number }}">Next →</a>{% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </div>
 </div>
 {% endblock %}

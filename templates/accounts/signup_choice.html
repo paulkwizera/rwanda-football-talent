@@ -1,22 +1,30 @@
 {% extends "base.html" %}
 {% block title %}Sign up{% endblock %}
 {% block content %}
-<h1 class="center">Who are you?</h1>
-<div class="choice-grid">
-  <a class="card choice" href="{% url 'accounts:signup_role' 'player' %}">
-    <span class="choice-icon">🏃🏾</span>
-    <h3>Player</h3>
-    <p>Create your football profile so scouts can find you.</p>
-  </a>
-  <a class="card choice" href="{% url 'accounts:signup_role' 'scout' %}">
-    <span class="choice-icon">🔎</span>
-    <h3>Scout</h3>
-    <p>Search for talented players across Rwanda.</p>
-  </a>
-  <a class="card choice" href="{% url 'accounts:signup_role' 'academy' %}">
-    <span class="choice-icon">🏟️</span>
-    <h3>Academy / Club</h3>
-    <p>Find players for your academy and invite them to trials.</p>
-  </a>
+<div class="container section">
+  <div class="page-head center">
+    <h1>Join Impano Football</h1>
+    <p class="muted">Choose the account that fits you. It's free.</p>
+  </div>
+  <div class="choice-grid">
+    <a class="card choice choice-featured" href="{% url 'accounts:signup_role' 'player' %}">
+      <span class="choice-icon">{% include "includes/icon.html" with name="user" %}</span>
+      <h3>Player</h3>
+      <p>Create your football profile with photos so scouts can find you.</p>
+      <span class="choice-cta">Create player profile →</span>
+    </a>
+    <a class="card choice" href="{% url 'accounts:signup_role' 'scout' %}">
+      <span class="choice-icon">{% include "includes/icon.html" with name="search" %}</span>
+      <h3>Scout</h3>
+      <p>Search for talented players across all 30 districts of Rwanda.</p>
+      <span class="choice-cta">Sign up as scout →</span>
+    </a>
+    <a class="card choice" href="{% url 'accounts:signup_role' 'academy' %}">
+      <span class="choice-icon">{% include "includes/icon.html" with name="whistle" %}</span>
+      <h3>Academy / Club</h3>
+      <p>Find players for your academy and invite them to trials.</p>
+      <span class="choice-cta">Sign up as academy →</span>
+    </a>
+  </div>
 </div>
 {% endblock %}

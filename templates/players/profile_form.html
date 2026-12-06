@@ -1,13 +1,74 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}My football profile{% endblock %}
 {% block content %}
-<div class="narrow card">
-  <h1>My football profile</h1>
-  <p class="muted">Scouts use these details to find you. If you are under 18, add a parent or guardian — scouts will contact them first.</p>
-  <form method="post" enctype="multipart/form-data" class="grid-form">
+<div class="container form-page">
+  <div class="page-head">
+    <h1>My football profile</h1>
+    <p class="muted">Scouts use these details to find you. A good picture makes a big difference.</p>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
-    {% include "includes/form_fields.html" %}
-    <button type="submit" class="btn btn-block">Save profile</button>
+    {% if form.non_field_errors %}
+      <div class="form-errors">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>
+    {% endif %}
+
+    {# ---- Pictures: shown like the real profile, with a live preview ---- #}
+    <section class="card photo-editor" id="photos">
+      <div class="photo-cover">
+        <img id="cover-preview" alt="Cover picture preview"
+             src="{% if form.current_images.cover_photo %}{{ form.current_images.cover_photo }}{% else %}{% static 'img/cover-default.svg' %}{% endif %}">
+        <label class="photo-button photo-button-cover" for="{{ form.cover_photo.id_for_label }}">
+          {% include "includes/icon.html" with name="camera" %} <span>Change cover</span>
+        </label>
+      </div>
+      <div class="photo-avatar">
+        <img id="photo-preview" class="avatar avatar-xl" alt="Profile picture preview"
+             src="{% if form.current_images.photo %}{{ form.current_images.photo }}{% else %}{% static 'img/avatar-default.svg' %}{% endif %}">
+        <label class="photo-button photo-button-avatar" for="{{ form.photo.id_for_label }}" title="Change profile picture">
+          {% include "includes/icon.html" with name="camera" %}
+        </label>
+      </div>
+
+      <div class="photo-fields">
+        <div class="field{% if form.photo.errors %} has-error{% endif %}">
+          <span class="field-label">{{ form.photo.label }}</span>
+          {{ form.photo }}
+          <small class="help" data-file-name="{{ form.photo.id_for_label }}">{{ form.photo.help_text }}</small>
+          {% for error in form.photo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+          {% if form.current_images.photo %}{% include "includes/field.html" with field=form.remove_photo %}{% endif %}
+        </div>
+        <div class="field{% if form.cover_photo.errors %} has-error{% endif %}">
+          <span class="field-label">{{ form.cover_photo.label }}</span>
+          {{ form.cover_photo }}
+          <small class="help" data-file-name="{{ form.cover_photo.id_for_label }}">{{ form.cover_photo.help_text }}</small>
+          {% for error in form.cover_photo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+          {% if form.current_images.cover_photo %}{% include "includes/field.html" with field=form.remove_cover_photo %}{% endif %}
+        </div>
+      </div>
+    </section>
+
+    {# ---- Everything else, in groups ---- #}
+    {% for title, hint, fields in form.sections %}
+      <section class="card form-section">
+        <h2>{{ title }}</h2>
+        {% if hint %}<p class="muted">{{ hint }}</p>{% endif %}
+        <div class="form-grid">
+          {% for field in fields %}
+            {% include "includes/field.html" %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+
+    <div class="save-bar">
+      <button type="submit" class="btn btn-large">Save profile</button>
+    </div>
   </form>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/image-preview.js' %}" defer></script>
 {% endblock %}

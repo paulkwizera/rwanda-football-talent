@@ -1,13 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Sign up as {{ role_label }}{% endblock %}
 {% block content %}
-<div class="narrow card">
-  <h1>Sign up as {{ role_label|lower }}</h1>
-  <form method="post">
-    {% csrf_token %}
-    {% include "includes/form_fields.html" %}
-    <button type="submit" class="btn btn-block">Create account</button>
-  </form>
-  <p class="muted center">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+<div class="container section-tight">
+  <div class="auth-card card">
+    <div class="auth-banner"></div>
+    <h1>Sign up as {{ role_label|lower }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <button type="submit" class="btn btn-block btn-large">Create account</button>
+    </form>
+    <p class="muted center">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+  </div>
 </div>
 {% endblock %}
