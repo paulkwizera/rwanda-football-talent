@@ -2,7 +2,7 @@
 
 A talent platform for young footballers in Rwanda.
 
-- **Players** register and add their basics: age, height, weight, nationality, position, preferred foot, district and the pitch where they train.
+- **Players** register and add their basics: age, height, weight, nationality, position, preferred foot, district and the pitch where they train. They can upload a **profile picture** and a **cover picture**, which are resized automatically (and stripped of GPS location data) so pages stay fast on mobile data.
 - **Scouts and academies** search players by position, age range, height, district, foot and more. Then they visit the player's pitch to watch them train.
 - **Coming next:** player highlight videos, messaging and trial invitations, and training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
 

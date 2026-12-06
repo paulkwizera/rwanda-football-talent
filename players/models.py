@@ -19,17 +19,28 @@ class PlayerProfile(models.Model):
     gender = models.CharField(max_length=10, choices=GENDERS)
     nationality = models.CharField(max_length=60, default="Rwandan")
     district = models.CharField(max_length=20, choices=DISTRICTS)
-    photo = models.ImageField(upload_to="players/photos/", blank=True)
+
+    # Pictures (resized and compressed automatically on upload)
+    photo = models.ImageField(
+        "Profile picture", upload_to="players/photos/", blank=True,
+        help_text="A clear photo of your face. It is cropped to a square.",
+    )
+    cover_photo = models.ImageField(
+        "Cover picture", upload_to="players/covers/", blank=True,
+        help_text="A wide photo, e.g. you in action, your team or your pitch.",
+    )
 
     # Football basics
     position = models.CharField(max_length=2, choices=POSITIONS)
     secondary_position = models.CharField(max_length=2, choices=POSITIONS, blank=True)
     preferred_foot = models.CharField(max_length=5, choices=FEET, default="right")
     height_cm = models.PositiveSmallIntegerField(
+        "Height (cm)",
         validators=[MinValueValidator(100), MaxValueValidator(230)],
         help_text="Height in centimetres",
     )
     weight_kg = models.PositiveSmallIntegerField(
+        "Weight (kg)",
         validators=[MinValueValidator(25), MaxValueValidator(150)],
         help_text="Weight in kilograms",
     )
@@ -72,3 +83,26 @@ class PlayerProfile(models.Model):
     @property
     def is_minor(self):
         return self.age < 18
+
+    @property
+    def primary_spot(self):
+        """(x, y) of the main position on the mini pitch drawn on the profile."""
+        return POSITION_SPOTS.get(self.position)
+
+    @property
+    def secondary_spot(self):
+        return POSITION_SPOTS.get(self.secondary_position)
+
+
+# Where each position sits on the mini pitch (SVG viewBox 0 0 100 150,
+# own goal at the bottom).
+POSITION_SPOTS = {
+    "GK": (50, 136),
+    "CB": (50, 114),
+    "FB": (16, 104),
+    "DM": (50, 92),
+    "CM": (50, 75),
+    "AM": (50, 54),
+    "W": (84, 44),
+    "ST": (50, 24),
+}

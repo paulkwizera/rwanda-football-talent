@@ -1,11 +1,19 @@
 from datetime import date
-from io import StringIO
+from io import BytesIO, StringIO
 
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
+from PIL import Image
 
 from .forms import PlayerProfileForm
 from .models import PlayerProfile
+
+
+def make_upload(name, size):
+    buffer = BytesIO()
+    Image.new("RGB", size, (32, 96, 61)).save(buffer, "PNG")
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type="image/png")
 
 
 def form_data(**overrides):
@@ -36,6 +44,25 @@ class PlayerProfileFormTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("guardian_name", form.errors)
         self.assertIn("guardian_phone", form.errors)
+
+    def test_uploaded_pictures_are_shrunk(self):
+        files = {
+            "photo": make_upload("me.png", (2000, 1500)),
+            "cover_photo": make_upload("team.png", (4000, 2000)),
+        }
+        form = PlayerProfileForm(data=form_data(), files=files)
+        self.assertTrue(form.is_valid(), form.errors)
+        photo = Image.open(form.cleaned_data["photo"])
+        cover = Image.open(form.cleaned_data["cover_photo"])
+        self.assertEqual(photo.size, (600, 600))  # cropped square
+        self.assertEqual(cover.size, (1600, 800))  # same shape, smaller
+        self.assertEqual(photo.format, "JPEG")
+
+    def test_non_image_upload_rejected(self):
+        files = {"photo": SimpleUploadedFile("virus.png", b"not really an image")}
+        form = PlayerProfileForm(data=form_data(), files=files)
+        self.assertFalse(form.is_valid())
+        self.assertIn("photo", form.errors)
 
     def test_future_birthday_rejected(self):
         dob = date(date.today().year + 1, 1, 1).isoformat()
