@@ -44,6 +44,16 @@ python manage.py runserver
 
 Open http://127.0.0.1:8000.
 
+To fill the site with 50 sample players for testing the search:
+
+```bash
+python manage.py seed_players
+# more players, or start fresh:
+python manage.py seed_players --count 200 --clear
+```
+
+Sample players' usernames start with `demo_` and they share the password `demo-pass-123`.
+
 Run the tests with:
 
 ```bash
