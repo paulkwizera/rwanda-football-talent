@@ -29,6 +29,7 @@ class PlayerSearchForm(forms.Form):
     )
     nationality = forms.CharField(required=False, max_length=60)
     open_to_trials = forms.BooleanField(required=False, label="Open to trials only")
+    has_videos = forms.BooleanField(required=False, label="Has highlight videos")
 
     def clean(self):
         cleaned = super().clean()

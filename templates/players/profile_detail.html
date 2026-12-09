@@ -36,6 +36,7 @@
         </p>
         <div class="badges">
           {% if player.open_to_trials %}<span class="badge">{% include "includes/icon.html" with name="check" %} Open to trials</span>{% endif %}
+          {% if videos %}<a href="#videos" class="badge badge-blue">{% include "includes/icon.html" with name="play" %} {{ videos|length }} highlight{{ videos|length|pluralize }}</a>{% endif %}
           {% if is_owner and not player.is_visible %}<span class="badge badge-grey">{% include "includes/icon.html" with name="eye-off" %} Hidden from scouts</span>{% endif %}
         </div>
       </div>
@@ -65,6 +66,59 @@
             <p class="muted">Tell scouts about your game. <a href="{% url 'players:edit_profile' %}">Add a short bio</a>.</p>
           {% else %}
             <p class="muted">No bio yet.</p>
+          {% endif %}
+        </section>
+
+        <section class="card videos-card" id="videos">
+          <div class="card-head">
+            <h2>{% include "includes/icon.html" with name="play" %} Highlights</h2>
+            {% if videos %}<span class="muted small">{{ videos|length }} video{{ videos|length|pluralize }}</span>{% endif %}
+          </div>
+
+          {% if videos %}
+            <div class="video-grid">
+              {% for video in videos %}
+                <figure class="video">
+                  {# A thumbnail first; the YouTube player only loads when tapped, to save mobile data. #}
+                  <a class="video-frame" href="{{ video.watch_url }}" target="_blank" rel="noopener"
+                     data-embed="{{ video.embed_url }}" data-title="{{ video.title }}">
+                    <img src="{{ video.thumbnail_url }}" alt="" loading="lazy">
+                    <span class="video-play" aria-hidden="true">{% include "includes/icon.html" with name="play" %}</span>
+                    <span class="sr-only">Play {{ video.title }}</span>
+                  </a>
+                  <figcaption>
+                    <span>{{ video.title }}</span>
+                    {% if is_owner and video_form %}
+                      <form method="post" action="{% url 'videos:delete' video.pk %}" class="inline"
+                            onsubmit="return confirm('Remove this video from your profile?');">
+                        {% csrf_token %}
+                        <button type="submit" class="icon-button" title="Remove video">{% include "includes/icon.html" with name="trash" %}<span class="sr-only">Remove {{ video.title }}</span></button>
+                      </form>
+                    {% endif %}
+                  </figcaption>
+                </figure>
+              {% endfor %}
+            </div>
+          {% elif is_owner %}
+            <p class="muted">Scouts love to see you play. Add a clip of your best moments: goals, saves, skills or a full match.</p>
+          {% else %}
+            <p class="muted">No highlight videos yet. Visit the pitch to watch them train.</p>
+          {% endif %}
+
+          {% if is_owner and video_form %}
+            {% if can_add_video %}
+              <form method="post" action="{% url 'videos:add' %}" class="video-add">
+                {% csrf_token %}
+                <h3>Add a video</h3>
+                <div class="form-grid">
+                  {% include "includes/field.html" with field=video_form.title %}
+                  {% include "includes/field.html" with field=video_form.url %}
+                </div>
+                <button type="submit" class="btn btn-small">{% include "includes/icon.html" with name="play" %} Add video</button>
+              </form>
+            {% else %}
+              <p class="notice">You have {{ max_videos }} videos, the most you can show. Remove one to add a new one.</p>
+            {% endif %}
           {% endif %}
         </section>
 
@@ -133,4 +187,8 @@
     </div>
   </div>
 </article>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/video-embed.js' %}" defer></script>
 {% endblock %}

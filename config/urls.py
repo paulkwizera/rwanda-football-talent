@@ -11,6 +11,7 @@ urlpatterns = [
     path("accounts/", include("accounts.urls")),
     path("players/", include("players.urls")),
     path("scouting/", include("scouting.urls")),
+    path("videos/", include("videos.urls")),
 ]
 
 if settings.DEBUG:

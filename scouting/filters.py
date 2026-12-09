@@ -1,6 +1,8 @@
 from datetime import date
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
+
+from videos.models import PlayerVideo
 
 
 def years_ago(years, today=None):
@@ -40,6 +42,9 @@ def filter_players(queryset, data, today=None):
 
     if data.get("open_to_trials"):
         queryset = queryset.filter(open_to_trials=True)
+
+    if data.get("has_videos"):
+        queryset = queryset.filter(Exists(PlayerVideo.objects.filter(player=OuterRef("pk"))))
 
     text = data.get("q")
     if text:

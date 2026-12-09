@@ -29,6 +29,7 @@
                 <img src="{% static 'img/cover-default.svg' %}" alt="" loading="lazy">
               {% endif %}
               {% if player.open_to_trials %}<span class="badge badge-on-cover">Open to trials</span>{% endif %}
+              {% if player.video_count %}<span class="badge badge-blue badge-on-cover-left">{% include "includes/icon.html" with name="play" %} {{ player.video_count }}<span class="sr-only"> highlight video{{ player.video_count|pluralize }}</span></span>{% endif %}
             </div>
             <div class="player-card-body">
               {% if player.photo %}

@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
+from django.db.models import Count
 from django.shortcuts import redirect, render
 
 from accounts.decorators import recruiter_required
@@ -30,7 +31,12 @@ def search(request):
         return redirect("scouting:edit_profile")
 
     form = PlayerSearchForm(request.GET or None)
-    players = PlayerProfile.objects.filter(is_visible=True).select_related("user")
+    players = (
+        PlayerProfile.objects.filter(is_visible=True)
+        .select_related("user")
+        .annotate(video_count=Count("videos"))
+        .order_by("-updated_at")  # annotate() drops the model's default ordering
+    )
     if form.is_bound and form.is_valid():
         players = filter_players(players, form.cleaned_data)
 

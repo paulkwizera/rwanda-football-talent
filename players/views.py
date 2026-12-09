@@ -4,6 +4,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import player_required
+from videos.forms import PlayerVideoForm
+from videos.models import MAX_VIDEOS_PER_PLAYER
 
 from .forms import PlayerProfileForm
 from .models import PlayerProfile
@@ -15,10 +17,19 @@ def my_profile(request):
     if profile is None:
         messages.info(request, "Add your details so scouts can find you.")
         return redirect("players:edit_profile")
+    videos = list(profile.videos.all())
     return render(
         request,
         "players/profile_detail.html",
-        {"player": profile, "is_owner": True, "can_see_contact": True},
+        {
+            "player": profile,
+            "is_owner": True,
+            "can_see_contact": True,
+            "videos": videos,
+            "video_form": PlayerVideoForm(player=profile),
+            "can_add_video": len(videos) < MAX_VIDEOS_PER_PLAYER,
+            "max_videos": MAX_VIDEOS_PER_PLAYER,
+        },
     )
 
 
@@ -45,5 +56,6 @@ def player_detail(request, pk):
         "player": player,
         "is_owner": is_owner,
         "can_see_contact": is_owner or request.user.is_verified_recruiter,
+        "videos": list(player.videos.all()),
     }
     return render(request, "players/profile_detail.html", context)

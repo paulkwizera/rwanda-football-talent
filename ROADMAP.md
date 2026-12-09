@@ -16,11 +16,11 @@ If a day's task feels too big, split it over two days. That's two commits.
 
 ## Week 2: Player videos
 
-- [ ] **Day 8:** Create a `videos` app with a `PlayerVideo` model (player, title, YouTube link, created date).
-- [ ] **Day 9:** Let players add and delete video links from their profile.
-- [ ] **Day 10:** Show the videos on the profile page as embedded YouTube players.
-- [ ] **Day 11:** Validate links (only YouTube for now) and limit players to 5 videos.
-- [ ] **Day 12:** Add a "Has videos" filter to the scout search.
+- [x] **Day 8:** Create a `videos` app with a `PlayerVideo` model (player, title, YouTube link, created date).
+- [x] **Day 9:** Let players add and delete video links from their profile.
+- [x] **Day 10:** Show the videos on the profile page as embedded YouTube players.
+- [x] **Day 11:** Validate links (only YouTube for now) and limit players to 5 videos.
+- [x] **Day 12:** Add a "Has videos" filter to the scout search.
 - [ ] **Day 13:** Allow direct video upload (file field, size limit, mp4 only).
 - [ ] **Day 14:** Write tests for the videos app.
 

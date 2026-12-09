@@ -4,7 +4,8 @@ A talent platform for young footballers in Rwanda.
 
 - **Players** register and add their basics: age, height, weight, nationality, position, preferred foot, district and the pitch where they train. They can upload a **profile picture** and a **cover picture**, which are resized automatically (and stripped of GPS location data) so pages stay fast on mobile data.
 - **Scouts and academies** search players by position, age range, height, district, foot and more. Then they visit the player's pitch to watch them train.
-- **Coming next:** player highlight videos, messaging and trial invitations, and training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
+- **Highlight videos:** players add up to 5 YouTube clips (goals, saves, skills). Each clip shows as a thumbnail, and the YouTube player only loads when someone taps it, which saves mobile data. Scouts can filter for players who have videos.
+- **Coming next:** messaging and trial invitations, and training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
 
 > "Impano" is a working name. Rename it whenever you like.
 
@@ -32,7 +33,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Create the database
-python manage.py makemigrations accounts players scouting
+python manage.py makemigrations accounts players scouting videos
 python manage.py migrate
 
 # 5. Create an admin account (to verify scouts)
