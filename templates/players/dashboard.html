@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<div class="container section-tight">
+  <div class="dash-head">
+    <div>
+      <span class="eyebrow eyebrow-dark">Player</span>
+      <h1>Hi {{ user.first_name|default:user.username }} 👋</h1>
+      <p class="muted">Here's how scouts and academies see you right now.</p>
+    </div>
+    <a href="{% url 'players:my_profile' %}" class="btn">View my profile</a>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat">{% include "includes/icon.html" with name="star" %}<span>Profile complete</span><strong>{{ completeness }}%</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="play" %}<span>Highlight videos</span><strong>{{ video_count }}<small> / {{ max_videos }}</small></strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="search" %}<span>In searches</span><strong>{% if player.is_visible %}Visible{% else %}Hidden{% endif %}</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="whistle" %}<span>Trials</span><strong>{% if player.open_to_trials %}Open{% else %}Closed{% endif %}</strong></div>
+  </div>
+
+  <div class="dash-grid">
+    <section class="card">
+      <div class="card-head">
+        <h2>Finish your profile</h2>
+        <span class="muted small">{{ completeness }}%</span>
+      </div>
+      <div class="progress" role="progressbar" aria-valuenow="{{ completeness }}" aria-valuemin="0" aria-valuemax="100"><span style="width: {{ completeness }}%"></span></div>
+      <ul class="checklist">
+        {% for label, ok in checklist %}
+          <li class="{% if ok %}done{% endif %}">{% if ok %}{% include "includes/icon.html" with name="check" %}{% else %}<span class="todo-dot"></span>{% endif %} {{ label }}</li>
+        {% endfor %}
+      </ul>
+      <a href="{% url 'players:edit_profile' %}" class="btn btn-small btn-outline">{% include "includes/icon.html" with name="edit" %} Edit profile</a>
+    </section>
+
+    <aside>
+      {% if not player.is_visible %}
+        <div class="notice">{% include "includes/icon.html" with name="eye-off" %} Your profile is hidden, so scouts can't find you. Turn on "Show my profile" in your profile settings.</div>
+      {% endif %}
+      <div class="card">
+        <h2>Next steps</h2>
+        <ul class="next-steps">
+          {% if video_count < max_videos %}<li><a href="{% url 'players:my_profile' %}#videos">Add a highlight video</a><span class="muted small">Players with videos get noticed first.</span></li>{% endif %}
+          <li><a href="{% url 'players:edit_profile' %}">Check your training pitch and days</a><span class="muted small">Scouts come to {{ player.training_pitch }} to watch you.</span></li>
+          {% if player.is_minor %}<li><a href="{% url 'players:edit_profile' %}">Confirm your guardian's phone</a><span class="muted small">Scouts contact them for players under 18.</span></li>{% endif %}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

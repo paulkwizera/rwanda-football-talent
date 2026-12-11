@@ -1,0 +1,5 @@
+{% if profile.is_verified %}
+  <span class="badge">{% include "includes/icon.html" with name="shield" %} Verified</span>
+{% else %}
+  <span class="badge badge-grey">Waiting for verification</span>
+{% endif %}

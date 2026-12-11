@@ -42,10 +42,17 @@ class SignUpView(CreateView):
 
 @login_required
 def dashboard(request):
-    """Send each user to the right place after login."""
-    user = request.user
-    if user.is_recruiter:
-        return redirect("scouting:search")
-    if user.is_player:
-        return redirect("players:my_profile")
-    return redirect("home")
+    """After login, each kind of account gets its own home screen."""
+    # Imported here because those apps import from accounts.
+    from players.views import player_dashboard
+    from scouting.views import academy_dashboard, scout_dashboard
+
+    screens = {
+        User.Role.PLAYER: player_dashboard,
+        User.Role.SCOUT: scout_dashboard,
+        User.Role.ACADEMY: academy_dashboard,
+    }
+    screen = screens.get(request.user.role)
+    if screen is None:  # e.g. an admin account with an unknown role
+        return redirect("home")
+    return screen(request)

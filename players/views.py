@@ -34,6 +34,37 @@ def my_profile(request):
 
 
 @player_required
+def player_dashboard(request):
+    """The player's home screen: how complete their profile is and what to do next."""
+    profile = PlayerProfile.objects.filter(user=request.user).first()
+    if profile is None:
+        messages.info(request, "Add your details so scouts can find you.")
+        return redirect("players:edit_profile")
+
+    video_count = profile.videos.count()
+    checklist = [
+        ("Profile picture", bool(profile.photo)),
+        ("Cover picture", bool(profile.cover_photo)),
+        ("About me", bool(profile.bio)),
+        ("Training days", bool(profile.training_days)),
+        ("Current team", bool(profile.current_team)),
+        ("At least one highlight video", video_count > 0),
+    ]
+    done = sum(1 for _, ok in checklist if ok)
+    return render(
+        request,
+        "players/dashboard.html",
+        {
+            "player": profile,
+            "checklist": checklist,
+            "completeness": round(100 * done / len(checklist)),
+            "video_count": video_count,
+            "max_videos": MAX_VIDEOS_PER_PLAYER,
+        },
+    )
+
+
+@player_required
 def edit_profile(request):
     profile = PlayerProfile.objects.filter(user=request.user).first()
     form = PlayerProfileForm(request.POST or None, request.FILES or None, instance=profile)

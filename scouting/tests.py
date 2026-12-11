@@ -80,3 +80,51 @@ class SearchAccessTests(TestCase):
         self.client.force_login(self.scout)
         response = self.client.get(reverse("players:detail", args=[self.player.pk]))
         self.assertTrue(response.context["can_see_contact"])
+
+
+class RoleDashboardTests(TestCase):
+    """After login, players, scouts and academies each get their own screen."""
+
+    def setUp(self):
+        self.player = make_player("p1", years_ago(16))  # always 16, whatever today is
+        self.scout = User.objects.create_user(username="scout", password="pass12345!", role="scout")
+        ScoutProfile.objects.create(user=self.scout, organisation="Free agent", district="huye")
+        self.academy = User.objects.create_user(username="acad", password="pass12345!", role="academy")
+        ScoutProfile.objects.create(user=self.academy, organisation="APR Academy", district="gasabo")
+
+    def dashboard_for(self, user):
+        self.client.force_login(user)
+        return self.client.get(reverse("accounts:dashboard"))
+
+    def test_login_redirects_to_dashboard(self):
+        response = self.client.post(
+            reverse("accounts:login"), {"username": "scout", "password": "pass12345!"}
+        )
+        self.assertRedirects(response, reverse("accounts:dashboard"), fetch_redirect_response=False)
+
+    def test_each_role_sees_its_own_screen(self):
+        expected = {
+            self.player.user: "players/dashboard.html",
+            self.scout: "scouting/dashboard_scout.html",
+            self.academy: "scouting/dashboard_academy.html",
+        }
+        for user, template in expected.items():
+            with self.subTest(role=user.role):
+                response = self.dashboard_for(user)
+                self.assertEqual(response.status_code, 200)
+                self.assertTemplateUsed(response, template)
+
+    def test_academy_sees_players_in_its_district(self):
+        response = self.dashboard_for(self.academy)
+        self.assertEqual(response.context["nearby_count"], 1)  # p1 trains in Gasabo
+        under_17 = next(g for g in response.context["age_groups"] if g["label"] == "Under 17")
+        self.assertEqual(under_17["count"], 1)
+
+    def test_scout_without_profile_is_sent_to_fill_it_in(self):
+        new_scout = User.objects.create_user(username="new", password="pass12345!", role="scout")
+        response = self.dashboard_for(new_scout)
+        self.assertRedirects(response, reverse("scouting:edit_profile"))
+
+    def test_player_dashboard_shows_completeness(self):
+        response = self.dashboard_for(self.player.user)
+        self.assertEqual(response.context["completeness"], 0)

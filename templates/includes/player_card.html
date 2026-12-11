@@ -1,0 +1,28 @@
+{# A player result card. Needs `player` (with video_count annotated). #}
+{% load static %}
+<a href="{% url 'players:detail' player.pk %}" class="player-card">
+  <div class="player-card-cover">
+    {% if player.cover_photo %}
+      <img src="{{ player.cover_photo.url }}" alt="" loading="lazy">
+    {% else %}
+      <img src="{% static 'img/cover-default.svg' %}" alt="" loading="lazy">
+    {% endif %}
+    {% if player.open_to_trials %}<span class="badge badge-on-cover">Open to trials</span>{% endif %}
+    {% if player.video_count %}<span class="badge badge-blue badge-on-cover-left">{% include "includes/icon.html" with name="play" %} {{ player.video_count }}<span class="sr-only"> highlight video{{ player.video_count|pluralize }}</span></span>{% endif %}
+  </div>
+  <div class="player-card-body">
+    {% if player.photo %}
+      <img src="{{ player.photo.url }}" alt="" class="avatar avatar-md" loading="lazy">
+    {% else %}
+      <div class="avatar avatar-md avatar-empty">{{ player.user.first_name|first|default:"?" }}{{ player.user.last_name|first }}</div>
+    {% endif %}
+    <h3>{{ player.user.get_full_name|default:player.user.username }}</h3>
+    <span class="chip chip-green">{{ player.get_position_display }}</span>
+    <div class="mini-stats">
+      <span><strong>{{ player.age }}</strong> yrs</span>
+      <span><strong>{{ player.height_cm }}</strong> cm</span>
+      <span><strong>{{ player.get_preferred_foot_display }}</strong> foot</span>
+    </div>
+    <p class="with-icon muted small">{% include "includes/icon.html" with name="pin" %} {{ player.training_pitch }}, {{ player.get_district_display }}</p>
+  </div>
+</a>

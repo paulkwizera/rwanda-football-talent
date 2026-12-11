@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Academy dashboard{% endblock %}
+{% block content %}
+<div class="container section-tight">
+  <div class="dash-head">
+    <div>
+      <span class="eyebrow eyebrow-dark">Academy / Club</span>
+      <h1>{{ profile.organisation }}</h1>
+      <p class="profile-sub">{% include "includes/icon.html" with name="pin" %} {{ profile.get_district_display }} {% include "scouting/_verification.html" %}</p>
+    </div>
+    <div class="hero-actions">
+      <a href="{% url 'scouting:edit_profile' %}" class="btn btn-outline">Edit academy</a>
+      <a href="{% url 'scouting:search' %}" class="btn">{% include "includes/icon.html" with name="search" %} Find players</a>
+    </div>
+  </div>
+
+  {% if not profile.is_verified %}
+    <div class="notice">{% include "includes/icon.html" with name="shield" %} You can search and view profiles now. Players' contact details appear once an admin verifies your academy.</div>
+  {% endif %}
+
+  <div class="stat-strip">
+    <div class="stat">{% include "includes/icon.html" with name="whistle" %}<span>Open to trials</span><strong>{{ open_to_trials }}</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="map" %}<span>In {{ profile.get_district_display }}</span><strong>{{ nearby_count }}</strong></div>
+  </div>
+
+  <h2 class="dash-section-head">Recruit by age group</h2>
+  <div class="age-groups">
+    {% for group in age_groups %}
+      <a href="{{ group.url }}" class="card age-group">
+        <span class="muted small">Ages {{ group.ages }}</span>
+        <strong>{{ group.label }}</strong>
+        <span class="age-count">{{ group.count }} player{{ group.count|pluralize }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="card-head dash-section-head">
+    <h2>Players near your academy</h2>
+    <a href="{{ nearby_url }}" class="small">See all in {{ profile.get_district_display }}</a>
+  </div>
+  <div class="player-grid">
+    {% for player in nearby %}
+      {% include "includes/player_card.html" %}
+    {% empty %}
+      <div class="card empty">{% include "includes/icon.html" with name="map" %}<p>No players in {{ profile.get_district_display }} yet. <a href="{% url 'scouting:search' %}">Search all of Rwanda</a>.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

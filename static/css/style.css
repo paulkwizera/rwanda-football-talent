@@ -290,3 +290,34 @@ p.with-icon { display: flex; }
 .video-add .btn .icon { width: 16px; height: 16px; fill: currentColor; }
 .badge-on-cover-left { position: absolute; top: .6rem; left: .6rem; }
 .badge .icon[data-fill], .badge-blue .icon { fill: currentColor; }
+
+/* ---- Role dashboards (player, scout, academy) ---- */
+.dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.dash-head .profile-sub .badge { margin-left: .25rem; }
+.eyebrow-dark { background: var(--green-tint); color: var(--green); margin-bottom: .6rem; }
+.dash-grid { display: grid; gap: 0 1rem; }
+@media (min-width: 860px) { .dash-grid { grid-template-columns: 1fr 340px; align-items: start; } }
+.dash-grid aside .notice { margin-bottom: 1rem; }
+.dash-section-head { margin: 1.75rem 0 .9rem; }
+.section-tight > .notice { margin-bottom: 1rem; }
+
+.progress { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 1rem; }
+.progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--green), var(--green-mid)); border-radius: inherit; }
+.checklist { list-style: none; padding: 0; margin: 0 0 1.1rem; display: grid; gap: .55rem; }
+.checklist li { display: flex; align-items: center; gap: .55rem; color: var(--muted); }
+.checklist li.done { color: var(--ink); }
+.checklist .icon { color: var(--green); }
+.todo-dot { width: 20px; height: 20px; border: 2px dashed var(--line); border-radius: 50%; flex-shrink: 0; }
+.next-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: .9rem; }
+.next-steps li { display: grid; gap: .1rem; }
+.next-steps a { font-weight: 650; }
+
+.quick-links { display: flex; gap: .5rem; flex-wrap: wrap; }
+.chip-link { background: var(--green-tint); color: var(--green); text-decoration: none; padding: .4rem .9rem; font-size: .9rem; transition: background .15s, color .15s; }
+.chip-link:hover { background: var(--green); color: #fff; }
+
+.age-groups { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.age-group { display: grid; gap: .15rem; text-decoration: none; color: inherit; margin: 0; transition: transform .15s, border-color .15s, box-shadow .15s; }
+.age-group:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: var(--shadow-lift); }
+.age-group strong { font-size: 1.2rem; }
+.age-count { color: var(--green); font-weight: 650; }

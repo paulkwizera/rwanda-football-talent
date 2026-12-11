@@ -1,9 +1,16 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
+from datetime import timedelta
+from urllib.parse import urlencode
+
 from django.db.models import Count
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
 
-from accounts.decorators import recruiter_required
+from accounts.decorators import recruiter_required, role_required
+from accounts.models import User
+from players.choices import POSITIONS
 from players.models import PlayerProfile
 
 from .filters import filter_players
@@ -20,7 +27,7 @@ def edit_profile(request):
         profile.user = request.user
         profile.save()
         messages.success(request, "Profile saved.")
-        return redirect("scouting:search")
+        return redirect("accounts:dashboard")
     return render(request, "scouting/profile_form.html", {"form": form})
 
 
@@ -54,5 +61,86 @@ def search(request):
             "page": page,
             "total": page.paginator.count,
             "querystring": params.urlencode(),
+        },
+    )
+
+
+# Age groups academies recruit for: (label, min age, max age).
+AGE_GROUPS = [
+    ("Under 13", 8, 12),
+    ("Under 15", 13, 14),
+    ("Under 17", 15, 16),
+    ("Under 20", 17, 19),
+    ("20 and over", 20, 40),
+]
+
+
+def visible_players():
+    return (
+        PlayerProfile.objects.filter(is_visible=True)
+        .select_related("user")
+        .annotate(video_count=Count("videos"))
+        .order_by("-created_at")
+    )
+
+
+def search_url(**filters):
+    return f"{reverse('scouting:search')}?{urlencode(filters)}"
+
+
+@role_required(User.Role.SCOUT)
+def scout_dashboard(request):
+    """A scout's home screen: new talent and quick searches by position."""
+    profile = ScoutProfile.objects.filter(user=request.user).first()
+    if profile is None:
+        messages.info(request, "Tell players who you are before you start searching.")
+        return redirect("scouting:edit_profile")
+
+    players = visible_players()
+    week_ago = timezone.now() - timedelta(days=7)
+    return render(
+        request,
+        "scouting/dashboard_scout.html",
+        {
+            "profile": profile,
+            "total_players": players.count(),
+            "new_this_week": players.filter(created_at__gte=week_ago).count(),
+            "with_videos": players.filter(video_count__gt=0).count(),
+            "newest": players[:6],
+            "highlights": players.filter(video_count__gt=0)[:3],
+            "positions": [(label, search_url(position=code)) for code, label in POSITIONS],
+        },
+    )
+
+
+@role_required(User.Role.ACADEMY)
+def academy_dashboard(request):
+    """An academy's home screen: players by age group and players nearby."""
+    profile = ScoutProfile.objects.filter(user=request.user).first()
+    if profile is None:
+        messages.info(request, "Tell players about your academy before you start searching.")
+        return redirect("scouting:edit_profile")
+
+    players = visible_players()
+    age_groups = [
+        {
+            "label": label,
+            "ages": f"{low}–{high}" if high < 40 else f"{low}+",
+            "count": filter_players(players, {"age_min": low, "age_max": high}).count(),
+            "url": search_url(age_min=low, age_max=high),
+        }
+        for label, low, high in AGE_GROUPS
+    ]
+    nearby = players.filter(district=profile.district)
+    return render(
+        request,
+        "scouting/dashboard_academy.html",
+        {
+            "profile": profile,
+            "age_groups": age_groups,
+            "open_to_trials": players.filter(open_to_trials=True).count(),
+            "nearby_count": nearby.count(),
+            "nearby": nearby[:6],
+            "nearby_url": search_url(district=profile.district),
         },
     )

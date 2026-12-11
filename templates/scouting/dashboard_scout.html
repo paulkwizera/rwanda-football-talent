@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Scout dashboard{% endblock %}
+{% block content %}
+<div class="container section-tight">
+  <div class="dash-head">
+    <div>
+      <span class="eyebrow eyebrow-dark">Scout</span>
+      <h1>Welcome back, {{ user.first_name|default:user.username }}</h1>
+      <p class="profile-sub">{{ profile.organisation }} · {{ profile.get_district_display }} {% include "scouting/_verification.html" %}</p>
+    </div>
+    <a href="{% url 'scouting:search' %}" class="btn">{% include "includes/icon.html" with name="search" %} Find players</a>
+  </div>
+
+  {% if not profile.is_verified %}
+    <div class="notice">{% include "includes/icon.html" with name="shield" %} You can search and view profiles now. Players' contact details appear once an admin verifies your account.</div>
+  {% endif %}
+
+  <div class="stat-strip">
+    <div class="stat">{% include "includes/icon.html" with name="user" %}<span>Players</span><strong>{{ total_players }}</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="star" %}<span>New this week</span><strong>{{ new_this_week }}</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="play" %}<span>With videos</span><strong>{{ with_videos }}</strong></div>
+  </div>
+
+  <section class="card">
+    <h2>Quick search by position</h2>
+    <div class="quick-links">
+      {% for label, url in positions %}<a href="{{ url }}" class="chip chip-link">{{ label }}</a>{% endfor %}
+    </div>
+  </section>
+
+  {% if highlights %}
+    <div class="card-head dash-section-head">
+      <h2>Latest players with highlight videos</h2>
+      <a href="{% url 'scouting:search' %}?has_videos=on" class="small">See all</a>
+    </div>
+    <div class="player-grid">
+      {% for player in highlights %}{% include "includes/player_card.html" %}{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="card-head dash-section-head">
+    <h2>Newest players</h2>
+    <a href="{% url 'scouting:search' %}" class="small">See all</a>
+  </div>
+  <div class="player-grid">
+    {% for player in newest %}
+      {% include "includes/player_card.html" %}
+    {% empty %}
+      <div class="card empty">{% include "includes/icon.html" with name="search" %}<p>No players have joined yet.</p></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
