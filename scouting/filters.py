@@ -4,6 +4,20 @@ from django.db.models import Exists, OuterRef, Q
 
 from videos.models import PlayerVideo
 
+# Sort choice -> ordering. "pk" breaks ties, so players with the same height
+# or birthday never repeat or go missing between result pages.
+SORT_ORDERS = {
+    "updated": ("-updated_at", "-pk"),
+    "newest": ("-created_at", "-pk"),
+    "youngest": ("-date_of_birth", "-pk"),
+    "tallest": ("-height_cm", "-pk"),
+}
+
+
+def sort_players(queryset, sort=""):
+    """Order players by one of SORT_ORDERS; recently updated first by default."""
+    return queryset.order_by(*SORT_ORDERS.get(sort, SORT_ORDERS["updated"]))
+
 
 def years_ago(years, today=None):
     """The date exactly `years` years before today (29 Feb safe)."""

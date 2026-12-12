@@ -82,6 +82,40 @@ class SearchAccessTests(TestCase):
         self.assertTrue(response.context["can_see_contact"])
 
 
+class SortSearchTests(TestCase):
+    def setUp(self):
+        # Created oldest to newest; each sort gives a different order.
+        self.tall = make_player("tall", date(2006, 1, 1), height=190)
+        self.young = make_player("young", date(2011, 1, 1), height=160)
+        self.new = make_player("new", date(2008, 1, 1), "GK", height=175)
+        self.tall.save()  # now the most recently updated
+        scout = User.objects.create_user(username="scout", password="pass12345!", role="scout")
+        ScoutProfile.objects.create(user=scout, organisation="APR Academy", district="gasabo")
+        self.client.force_login(scout)
+
+    def results(self, **params):
+        return list(self.client.get(reverse("scouting:search"), params).context["page"])
+
+    def test_default_is_recently_updated(self):
+        self.assertEqual(self.results(), [self.tall, self.new, self.young])
+
+    def test_newest(self):
+        self.assertEqual(self.results(sort="newest"), [self.new, self.young, self.tall])
+
+    def test_youngest(self):
+        self.assertEqual(self.results(sort="youngest"), [self.young, self.new, self.tall])
+
+    def test_tallest(self):
+        self.assertEqual(self.results(sort="tallest"), [self.tall, self.new, self.young])
+
+    def test_sort_works_with_filters(self):
+        self.assertEqual(self.results(sort="youngest", position="ST"), [self.young, self.tall])
+
+    def test_sort_is_kept_between_pages(self):
+        response = self.client.get(reverse("scouting:search"), {"sort": "tallest", "page": 1})
+        self.assertEqual(response.context["querystring"], "sort=tallest")
+
+
 class RoleDashboardTests(TestCase):
     """After login, players, scouts and academies each get their own screen."""
 

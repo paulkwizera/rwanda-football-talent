@@ -40,7 +40,7 @@
 
   <div class="card-head dash-section-head">
     <h2>Newest players</h2>
-    <a href="{% url 'scouting:search' %}" class="small">See all</a>
+    <a href="{% url 'scouting:search' %}?sort=newest" class="small">See all</a>
   </div>
   <div class="player-grid">
     {% for player in newest %}

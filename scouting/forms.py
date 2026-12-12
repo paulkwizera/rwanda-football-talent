@@ -13,6 +13,14 @@ class ScoutProfileForm(forms.ModelForm):
 
 
 class PlayerSearchForm(forms.Form):
+    SORT_CHOICES = [
+        ("", "Recently updated"),
+        ("newest", "Newest players"),
+        ("youngest", "Youngest first"),
+        ("tallest", "Tallest first"),
+    ]
+
+    sort = forms.ChoiceField(choices=SORT_CHOICES, required=False, label="Sort by")
     q = forms.CharField(
         required=False,
         label="Name, team or pitch",

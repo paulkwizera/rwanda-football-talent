@@ -13,7 +13,7 @@ from accounts.models import User
 from players.choices import POSITIONS
 from players.models import PlayerProfile
 
-from .filters import filter_players
+from .filters import filter_players, sort_players
 from .forms import PlayerSearchForm, ScoutProfileForm
 from .models import ScoutProfile
 
@@ -42,10 +42,12 @@ def search(request):
         PlayerProfile.objects.filter(is_visible=True)
         .select_related("user")
         .annotate(video_count=Count("videos"))
-        .order_by("-updated_at")  # annotate() drops the model's default ordering
     )
+    sort = ""
     if form.is_bound and form.is_valid():
         players = filter_players(players, form.cleaned_data)
+        sort = form.cleaned_data["sort"]
+    players = sort_players(players, sort)
 
     page = Paginator(players, 20).get_page(request.GET.get("page"))
 
