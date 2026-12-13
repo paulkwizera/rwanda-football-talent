@@ -327,3 +327,7 @@ p.with-icon { display: flex; }
 .shortlist-item { display: flex; flex-direction: column; gap: .6rem; }
 .shortlist-item .player-card { flex: 1; }
 .shortlist-item .btn { width: 100%; }
+.shortlist-note { margin: 0; padding: .7rem .8rem; background: #fff8d6; border-left: 4px solid var(--yellow); border-radius: 10px; font-size: .9rem; overflow-wrap: anywhere; }
+.note-card h2 { display: flex; align-items: center; gap: .45rem; }
+.note-card h2 .icon { color: var(--green); }
+#note { scroll-margin-top: 6rem; }

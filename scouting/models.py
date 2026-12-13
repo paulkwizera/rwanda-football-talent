@@ -30,7 +30,10 @@ class ScoutProfile(models.Model):
 
 
 class ShortlistEntry(models.Model):
-    """A player saved by a scout or academy. Only that account can see it."""
+    """A player saved by a scout or academy, with a private note.
+
+    Only the account that saved the player can see the entry or its note.
+    """
 
     recruiter = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -42,6 +45,7 @@ class ShortlistEntry(models.Model):
         on_delete=models.CASCADE,
         related_name="shortlist_entries",
     )
+    note = models.TextField(max_length=1000, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

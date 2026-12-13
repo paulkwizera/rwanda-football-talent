@@ -45,7 +45,8 @@
         <a href="{% url 'players:edit_profile' %}" class="btn btn-outline profile-action">{% include "includes/icon.html" with name="edit" %} Edit profile</a>
       {% elif can_shortlist %}
         {% if is_saved %}
-          <form method="post" action="{% url 'scouting:shortlist_remove' player.pk %}" class="profile-action">
+          <form method="post" action="{% url 'scouting:shortlist_remove' player.pk %}" class="profile-action"
+                {% if saved_entry.note %}onsubmit="return confirm('Remove this player? Your note will be deleted too.');"{% endif %}>
             {% csrf_token %}
             <input type="hidden" name="next" value="profile">
             <button type="submit" class="btn btn-outline">{% include "includes/icon.html" with name="check" %} Remove from shortlist</button>
@@ -155,6 +156,18 @@
       </div>
 
       <aside class="profile-side">
+        {% if note_form %}
+        <section class="card note-card" id="note">
+          <h2>{% include "includes/icon.html" with name="edit" %} Private note</h2>
+          <form method="post" action="{% url 'scouting:shortlist_note' player.pk %}">
+            {% csrf_token %}
+            {% include "includes/field.html" with field=note_form.note %}
+            <button type="submit" class="btn btn-small">Save note</button>
+          </form>
+          <p class="muted small block">Players and other scouts can't see this.</p>
+        </section>
+        {% endif %}
+
         <section class="card position-card">
           <h2>Position</h2>
           <svg viewBox="0 0 100 150" class="mini-pitch" role="img" aria-label="Plays as {{ player.get_position_display }}">

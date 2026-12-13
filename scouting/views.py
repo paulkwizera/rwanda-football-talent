@@ -3,7 +3,7 @@ from django.core.paginator import Paginator
 from datetime import timedelta
 from urllib.parse import urlencode
 
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import Count, Exists, F, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,7 +15,7 @@ from players.choices import POSITIONS
 from players.models import PlayerProfile
 
 from .filters import filter_players, sort_players
-from .forms import PlayerSearchForm, ScoutProfileForm
+from .forms import PlayerSearchForm, ScoutProfileForm, ShortlistNoteForm
 from .models import ScoutProfile, ShortlistEntry
 
 
@@ -80,7 +80,7 @@ def shortlist(request):
     players = (
         PlayerProfile.objects.filter(is_visible=True, shortlist_entries__recruiter=request.user)
         .select_related("user")
-        .annotate(video_count=Count("videos"))
+        .annotate(video_count=Count("videos"), note=F("shortlist_entries__note"))
         .order_by("-shortlist_entries__created_at", "-shortlist_entries__pk")
     )
     page = Paginator(players, 20).get_page(request.GET.get("page"))
@@ -107,6 +107,26 @@ def shortlist_remove(request, player_pk):
     if request.POST.get("next") == "profile":
         return redirect("players:detail", pk=player_pk)
     return redirect("scouting:shortlist")
+
+
+@require_POST
+@recruiter_required
+def shortlist_note(request, player_pk):
+    """Save the private note on a shortlisted player. An empty note clears it."""
+    entry = get_object_or_404(
+        ShortlistEntry, recruiter=request.user, player_id=player_pk, player__is_visible=True
+    )
+    # Browsers send line breaks as two characters but count them as one, so
+    # normalise them before the length check.
+    note = request.POST.get("note", "").replace("\r\n", "\n")
+    form = ShortlistNoteForm({"note": note}, instance=entry)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Note saved." if form.cleaned_data["note"] else "Note cleared.")
+    else:
+        for error in form.errors["note"]:
+            messages.error(request, error)
+    return redirect("players:detail", pk=player_pk)
 
 
 # Age groups academies recruit for: (label, min age, max age).

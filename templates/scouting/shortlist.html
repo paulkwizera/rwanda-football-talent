@@ -5,7 +5,7 @@
   <div class="dash-head">
     <div>
       <h1>My shortlist</h1>
-      <p class="muted">{{ total }} saved player{{ total|pluralize }}. Only you can see this list.</p>
+      <p class="muted">{{ total }} saved player{{ total|pluralize }}. Players and other scouts can't see this list.</p>
     </div>
     <a href="{% url 'scouting:search' %}" class="btn">{% include "includes/icon.html" with name="search" %} Find players</a>
   </div>
@@ -14,7 +14,10 @@
     {% for player in page %}
       <div class="shortlist-item">
         {% include "includes/player_card.html" %}
-        <form method="post" action="{% url 'scouting:shortlist_remove' player.pk %}">
+        {% if player.note %}<p class="shortlist-note">{{ player.note|truncatechars:160|linebreaksbr }}</p>{% endif %}
+        <a href="{% url 'players:detail' player.pk %}#note" class="small center">{% if player.note %}Edit note{% else %}Add a note{% endif %}<span class="sr-only"> on {{ player.user }}</span></a>
+        <form method="post" action="{% url 'scouting:shortlist_remove' player.pk %}"
+              {% if player.note %}onsubmit="return confirm('Remove this player? Your note will be deleted too.');"{% endif %}>
           {% csrf_token %}
           <button type="submit" class="btn btn-small btn-outline">{% include "includes/icon.html" with name="trash" %} Remove<span class="sr-only"> {{ player.user }}</span></button>
         </form>

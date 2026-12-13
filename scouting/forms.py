@@ -2,7 +2,7 @@ from django import forms
 
 from players.choices import DISTRICTS, FEET, GENDERS, POSITIONS
 
-from .models import ScoutProfile
+from .models import ScoutProfile, ShortlistEntry
 
 
 class ScoutProfileForm(forms.ModelForm):
@@ -10,6 +10,21 @@ class ScoutProfileForm(forms.ModelForm):
         model = ScoutProfile
         fields = ("organisation", "district", "about", "website")
         widgets = {"about": forms.Textarea(attrs={"rows": 4})}
+
+
+class ShortlistNoteForm(forms.ModelForm):
+    class Meta:
+        model = ShortlistEntry
+        fields = ("note",)
+        labels = {"note": "Your note"}
+        widgets = {
+            "note": forms.Textarea(
+                attrs={
+                    "rows": 4,
+                    "placeholder": "e.g. Fast, good first touch. Watch again in January.",
+                }
+            )
+        }
 
 
 class PlayerSearchForm(forms.Form):

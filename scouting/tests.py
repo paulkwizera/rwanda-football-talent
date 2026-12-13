@@ -236,3 +236,68 @@ class ShortlistTests(TestCase):
         self.assertContains(self.client.get(profile_url), "Remove from shortlist")
         results = self.client.get(reverse("scouting:search")).context["page"]
         self.assertEqual({p.pk for p in results if p.is_saved}, {self.player.pk})
+
+
+class ShortlistNoteTests(TestCase):
+    def setUp(self):
+        self.player = make_player("p1", date(2005, 1, 1))
+        self.scout = User.objects.create_user(username="scout", password="pass12345!", role="scout")
+        self.rival = User.objects.create_user(username="rival", password="pass12345!", role="academy")
+        self.entry = ShortlistEntry.objects.create(recruiter=self.scout, player=self.player)
+        self.profile_url = reverse("players:detail", args=[self.player.pk])
+        self.client.force_login(self.scout)
+
+    def save_note(self, text):
+        return self.client.post(
+            reverse("scouting:shortlist_note", args=[self.player.pk]), {"note": text}
+        )
+
+    def saved_note(self):
+        self.entry.refresh_from_db()
+        return self.entry.note
+
+    def test_note_shows_on_profile_and_shortlist(self):
+        self.assertRedirects(self.save_note("Fast, weak left foot"), self.profile_url)
+        self.assertContains(self.client.get(self.profile_url), "Fast, weak left foot")
+        self.assertContains(self.client.get(reverse("scouting:shortlist")), "Fast, weak left foot")
+
+    def test_empty_note_clears_it(self):
+        self.save_note("Old note")
+        self.save_note("")
+        self.assertEqual(self.saved_note(), "")
+
+    def test_too_long_note_is_rejected(self):
+        self.save_note("Keep me")
+        self.save_note("x" * 1001)
+        self.assertEqual(self.saved_note(), "Keep me")
+
+    def test_line_breaks_count_as_one_character(self):
+        self.save_note("a\r\n" * 500)  # 1000 characters in the browser
+        self.assertTrue(self.saved_note().startswith("a\na"))
+
+    def test_note_is_hidden_from_other_recruiters(self):
+        self.save_note("Secret plan")
+        ShortlistEntry.objects.create(recruiter=self.rival, player=self.player, note="Rival note")
+        self.client.force_login(self.rival)
+        for url in (self.profile_url, reverse("scouting:shortlist")):
+            response = self.client.get(url)
+            self.assertContains(response, "Rival note")
+            self.assertNotContains(response, "Secret plan")
+
+    def test_note_is_hidden_from_the_player(self):
+        self.save_note("Secret plan")
+        self.client.force_login(self.player.user)
+        for url in (self.profile_url, reverse("players:my_profile")):
+            self.assertNotContains(self.client.get(url), "Secret plan")
+        self.assertEqual(self.save_note("Hacked").status_code, 403)
+
+    def test_cannot_write_a_note_without_saving_the_player(self):
+        self.client.force_login(self.rival)
+        self.assertEqual(self.save_note("Hello").status_code, 404)
+        self.assertEqual(self.saved_note(), "")
+        self.assertNotContains(self.client.get(self.profile_url), "Private note")
+
+    def test_note_is_escaped(self):
+        self.save_note("<script>alert(1)</script>")
+        for url in (self.profile_url, reverse("scouting:shortlist")):
+            self.assertNotContains(self.client.get(url), "<script>alert(1)")
