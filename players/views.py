@@ -4,6 +4,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import player_required
+from scouting.models import ShortlistEntry
 from videos.forms import PlayerVideoForm
 from videos.models import MAX_VIDEOS_PER_PLAYER
 
@@ -83,9 +84,13 @@ def player_detail(request, pk):
     is_owner = player.user_id == request.user.id
     if not is_owner and not (request.user.is_recruiter and player.is_visible):
         raise Http404
+    can_shortlist = request.user.is_recruiter
     context = {
         "player": player,
         "is_owner": is_owner,
+        "can_shortlist": can_shortlist,
+        "is_saved": can_shortlist
+        and ShortlistEntry.objects.filter(recruiter=request.user, player=player).exists(),
         "can_see_contact": is_owner or request.user.is_verified_recruiter,
         "videos": list(player.videos.all()),
     }

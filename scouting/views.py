@@ -3,10 +3,11 @@ from django.core.paginator import Paginator
 from datetime import timedelta
 from urllib.parse import urlencode
 
-from django.db.models import Count
-from django.shortcuts import redirect, render
+from django.db.models import Count, Exists, OuterRef
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from accounts.decorators import recruiter_required, role_required
 from accounts.models import User
@@ -15,7 +16,7 @@ from players.models import PlayerProfile
 
 from .filters import filter_players, sort_players
 from .forms import PlayerSearchForm, ScoutProfileForm
-from .models import ScoutProfile
+from .models import ScoutProfile, ShortlistEntry
 
 
 @recruiter_required
@@ -41,7 +42,12 @@ def search(request):
     players = (
         PlayerProfile.objects.filter(is_visible=True)
         .select_related("user")
-        .annotate(video_count=Count("videos"))
+        .annotate(
+            video_count=Count("videos"),
+            is_saved=Exists(
+                ShortlistEntry.objects.filter(recruiter=request.user, player=OuterRef("pk"))
+            ),
+        )
     )
     sort = ""
     if form.is_bound and form.is_valid():
@@ -65,6 +71,42 @@ def search(request):
             "querystring": params.urlencode(),
         },
     )
+
+
+@recruiter_required
+def shortlist(request):
+    """Players this scout or academy has saved, most recently saved first."""
+    # Players who hide their profile also drop out of shortlists.
+    players = (
+        PlayerProfile.objects.filter(is_visible=True, shortlist_entries__recruiter=request.user)
+        .select_related("user")
+        .annotate(video_count=Count("videos"))
+        .order_by("-shortlist_entries__created_at", "-shortlist_entries__pk")
+    )
+    page = Paginator(players, 20).get_page(request.GET.get("page"))
+    return render(
+        request, "scouting/shortlist.html", {"page": page, "total": page.paginator.count}
+    )
+
+
+@require_POST
+@recruiter_required
+def shortlist_add(request, player_pk):
+    player = get_object_or_404(PlayerProfile, pk=player_pk, is_visible=True)
+    ShortlistEntry.objects.get_or_create(recruiter=request.user, player=player)
+    messages.success(request, f"{player.user} is on your shortlist.")
+    return redirect("players:detail", pk=player.pk)
+
+
+@require_POST
+@recruiter_required
+def shortlist_remove(request, player_pk):
+    # Only touches this account's own shortlist. Removing twice is harmless.
+    ShortlistEntry.objects.filter(recruiter=request.user, player_id=player_pk).delete()
+    messages.success(request, "Player removed from your shortlist.")
+    if request.POST.get("next") == "profile":
+        return redirect("players:detail", pk=player_pk)
+    return redirect("scouting:shortlist")
 
 
 # Age groups academies recruit for: (label, min age, max age).

@@ -7,7 +7,7 @@ from accounts.models import User
 from players.models import PlayerProfile
 
 from .filters import filter_players, years_ago
-from .models import ScoutProfile
+from .models import ScoutProfile, ShortlistEntry
 
 
 def make_player(username, dob, position="ST", height=175, **extra):
@@ -162,3 +162,77 @@ class RoleDashboardTests(TestCase):
     def test_player_dashboard_shows_completeness(self):
         response = self.dashboard_for(self.player.user)
         self.assertEqual(response.context["completeness"], 0)
+
+
+class ShortlistTests(TestCase):
+    def setUp(self):
+        self.player = make_player("p1", date(2005, 1, 1))
+        self.other_player = make_player("p2", date(2006, 1, 1))
+        self.scout = User.objects.create_user(username="scout", password="pass12345!", role="scout")
+        ScoutProfile.objects.create(user=self.scout, organisation="APR Academy", district="gasabo")
+        self.rival = User.objects.create_user(username="rival", password="pass12345!", role="academy")
+        self.client.force_login(self.scout)
+
+    def add(self, player):
+        return self.client.post(reverse("scouting:shortlist_add", args=[player.pk]))
+
+    def remove(self, player, **data):
+        return self.client.post(reverse("scouting:shortlist_remove", args=[player.pk]), data)
+
+    def saved(self):
+        return list(self.client.get(reverse("scouting:shortlist")).context["page"])
+
+    def test_saved_players_are_listed_newest_first(self):
+        self.assertRedirects(
+            self.add(self.player), reverse("players:detail", args=[self.player.pk])
+        )
+        self.add(self.other_player)
+        self.assertEqual(self.saved(), [self.other_player, self.player])
+
+    def test_saving_twice_keeps_one_entry(self):
+        self.add(self.player)
+        self.add(self.player)
+        self.assertEqual(ShortlistEntry.objects.count(), 1)
+
+    def test_remove(self):
+        self.add(self.player)
+        self.assertRedirects(self.remove(self.player), reverse("scouting:shortlist"))
+        self.assertEqual(self.saved(), [])
+
+    def test_remove_from_profile_returns_to_profile(self):
+        self.add(self.player)
+        self.assertRedirects(
+            self.remove(self.player, next="profile"),
+            reverse("players:detail", args=[self.player.pk]),
+        )
+
+    def test_shortlists_are_private_to_each_account(self):
+        ShortlistEntry.objects.create(recruiter=self.rival, player=self.player)
+        self.assertEqual(self.saved(), [])
+        self.remove(self.player)
+        self.assertTrue(ShortlistEntry.objects.filter(recruiter=self.rival).exists())
+
+    def test_hidden_players_cannot_be_saved_and_leave_the_list(self):
+        self.add(self.player)
+        for player in (self.player, self.other_player):
+            player.is_visible = False
+            player.save()
+        self.assertEqual(self.saved(), [])
+        self.assertEqual(self.add(self.other_player).status_code, 404)
+
+    def test_players_cannot_use_shortlists(self):
+        self.client.force_login(self.player.user)
+        self.assertEqual(self.client.get(reverse("scouting:shortlist")).status_code, 403)
+        self.assertEqual(self.add(self.other_player).status_code, 403)
+
+    def test_saving_needs_post(self):
+        url = reverse("scouting:shortlist_add", args=[self.player.pk])
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+    def test_profile_button_and_search_show_saved_state(self):
+        profile_url = reverse("players:detail", args=[self.player.pk])
+        self.assertContains(self.client.get(profile_url), "Save to shortlist")
+        self.add(self.player)
+        self.assertContains(self.client.get(profile_url), "Remove from shortlist")
+        results = self.client.get(reverse("scouting:search")).context["page"]
+        self.assertEqual({p.pk for p in results if p.is_saved}, {self.player.pk})

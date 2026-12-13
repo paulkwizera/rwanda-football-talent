@@ -43,6 +43,19 @@
 
       {% if is_owner %}
         <a href="{% url 'players:edit_profile' %}" class="btn btn-outline profile-action">{% include "includes/icon.html" with name="edit" %} Edit profile</a>
+      {% elif can_shortlist %}
+        {% if is_saved %}
+          <form method="post" action="{% url 'scouting:shortlist_remove' player.pk %}" class="profile-action">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="profile">
+            <button type="submit" class="btn btn-outline">{% include "includes/icon.html" with name="check" %} Remove from shortlist</button>
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'scouting:shortlist_add' player.pk %}" class="profile-action">
+            {% csrf_token %}
+            <button type="submit" class="btn">{% include "includes/icon.html" with name="star" %} Save to shortlist</button>
+          </form>
+        {% endif %}
       {% endif %}
     </div>
   </header>

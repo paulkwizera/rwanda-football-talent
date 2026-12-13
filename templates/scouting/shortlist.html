@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}My shortlist{% endblock %}
+{% block content %}
+<div class="container section-tight">
+  <div class="dash-head">
+    <div>
+      <h1>My shortlist</h1>
+      <p class="muted">{{ total }} saved player{{ total|pluralize }}. Only you can see this list.</p>
+    </div>
+    <a href="{% url 'scouting:search' %}" class="btn">{% include "includes/icon.html" with name="search" %} Find players</a>
+  </div>
+
+  <div class="player-grid">
+    {% for player in page %}
+      <div class="shortlist-item">
+        {% include "includes/player_card.html" %}
+        <form method="post" action="{% url 'scouting:shortlist_remove' player.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-small btn-outline">{% include "includes/icon.html" with name="trash" %} Remove<span class="sr-only"> {{ player.user }}</span></button>
+        </form>
+      </div>
+    {% empty %}
+      <div class="card empty">
+        {% include "includes/icon.html" with name="star" %}
+        <p>No saved players yet. Open a player's profile and tap "Save to shortlist".</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if page.has_other_pages %}
+    <nav class="pagination">
+      {% if page.has_previous %}<a class="btn btn-small btn-outline" href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-small btn-outline" href="?page={{ page.next_page_number }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

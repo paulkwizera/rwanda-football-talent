@@ -8,7 +8,7 @@ If a day's task feels too big, split it over two days. That's two commits.
 - [ ] **Day 1:** Set up locally (see README), run `makemigrations`, and commit the migration files.
   `git commit -m "Add initial migrations"`
 - [ ] **Day 2:** Create a few test players and a scout through the site. Fix anything that looks off. Add screenshots to the README.
-- [ ] **Day 3:** Add a "Profile completeness" bar on the player's profile (photo, bio, training days filled in).
+- [x] **Day 3:** Add a "Profile completeness" bar on the player's profile (photo, bio, training days filled in).
 - [x] **Day 4:** Add a `seed_players` management command that creates 50 fake players for testing search.
 - [x] **Day 5:** Add sorting to search results (newest, youngest, tallest).
 - [ ] **Day 6:** Show the scout's organisation and a "Verified" badge in the top bar.
@@ -39,7 +39,7 @@ If a day's task feels too big, split it over two days. That's two commits.
 
 ## Week 4: Scout tools and analytics
 
-- [ ] **Day 25:** Let scouts save players to a shortlist.
+- [x] **Day 25:** Let scouts save players to a shortlist.
 - [ ] **Day 26:** Add notes on shortlisted players that only the scout can see.
 - [ ] **Day 27:** Record profile views and show players "X scouts viewed your profile this week".
 - [ ] **Day 28:** Create a simple stats page for admins: players per district, per position, per age.

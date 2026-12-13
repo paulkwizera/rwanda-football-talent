@@ -29,6 +29,7 @@
             </a>
           {% elif user.is_recruiter %}
             <a href="{% url 'scouting:search' %}">{% include "includes/icon.html" with name="search" %} Find players</a>
+            <a href="{% url 'scouting:shortlist' %}">{% include "includes/icon.html" with name="star" %} Shortlist</a>
             <a href="{% url 'scouting:edit_profile' %}">{% if user.role == "academy" %}My academy{% else %}My scout profile{% endif %}</a>
           {% endif %}
           <form method="post" action="{% url 'accounts:logout' %}" class="inline">

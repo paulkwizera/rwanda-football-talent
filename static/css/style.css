@@ -321,3 +321,9 @@ p.with-icon { display: flex; }
 .age-group:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: var(--shadow-lift); }
 .age-group strong { font-size: 1.2rem; }
 .age-count { color: var(--green); font-weight: 650; }
+
+/* ---- Shortlist ---- */
+.chip-saved { background: var(--yellow); color: var(--ink); }
+.shortlist-item { display: flex; flex-direction: column; gap: .6rem; }
+.shortlist-item .player-card { flex: 1; }
+.shortlist-item .btn { width: 100%; }

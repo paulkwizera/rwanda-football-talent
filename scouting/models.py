@@ -27,3 +27,31 @@ class ScoutProfile(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.organisation}"
+
+
+class ShortlistEntry(models.Model):
+    """A player saved by a scout or academy. Only that account can see it."""
+
+    recruiter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="shortlist",
+    )
+    player = models.ForeignKey(
+        "players.PlayerProfile",
+        on_delete=models.CASCADE,
+        related_name="shortlist_entries",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        verbose_name_plural = "shortlist entries"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recruiter", "player"], name="unique_shortlisted_player"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.recruiter} saved {self.player}"
