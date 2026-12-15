@@ -60,6 +60,11 @@ p.with-icon { display: flex; }
 .nav a:hover, .link-button:hover { color: var(--yellow); }
 .nav-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid var(--yellow); }
 .nav-avatar-empty { display: inline-grid; place-items: center; background: var(--yellow); color: var(--green-dark); font-weight: 700; font-size: .85rem; }
+.nav-org { gap: .5rem; }
+.nav-org-name { max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.badge-nav { font-size: .72rem; padding: .15rem .55rem; }
+.nav a:hover .badge-nav { color: var(--ink); }
+@media (max-width: 480px) { .nav-org-name { max-width: 9rem; } }
 .inline { display: inline; margin: 0; }
 .link-button { background: none; border: 0; cursor: pointer; padding: 0; font: inherit; }
 

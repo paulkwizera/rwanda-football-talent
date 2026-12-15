@@ -30,7 +30,20 @@
           {% elif user.is_recruiter %}
             <a href="{% url 'scouting:search' %}">{% include "includes/icon.html" with name="search" %} Find players</a>
             <a href="{% url 'scouting:shortlist' %}">{% include "includes/icon.html" with name="star" %} Shortlist</a>
-            <a href="{% url 'scouting:edit_profile' %}">{% if user.role == "academy" %}My academy{% else %}My scout profile{% endif %}</a>
+            {% with org=user.scout_profile %}
+              <a href="{% url 'scouting:edit_profile' %}" class="nav-org">
+                {% if org %}
+                  <span class="nav-org-name" title="{{ org.organisation }}">{{ org.organisation }}</span>
+                  {% if org.is_verified %}
+                    <span class="badge badge-nav">{% include "includes/icon.html" with name="shield" %} Verified</span>
+                  {% else %}
+                    <span class="badge badge-grey badge-nav" title="An admin checks new scouts and academies. Until then you can search, but contact details stay hidden.">Not verified yet</span>
+                  {% endif %}
+                {% else %}
+                  {% if user.role == "academy" %}My academy{% else %}My scout profile{% endif %}
+                {% endif %}
+              </a>
+            {% endwith %}
           {% endif %}
           <form method="post" action="{% url 'accounts:logout' %}" class="inline">
             {% csrf_token %}

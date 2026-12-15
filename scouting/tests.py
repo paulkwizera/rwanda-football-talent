@@ -301,3 +301,40 @@ class ShortlistNoteTests(TestCase):
         self.save_note("<script>alert(1)</script>")
         for url in (self.profile_url, reverse("scouting:shortlist")):
             self.assertNotContains(self.client.get(url), "<script>alert(1)")
+
+
+class TopBarOrganisationTests(TestCase):
+    """The top bar shows a recruiter's organisation and whether they are verified."""
+
+    def setUp(self):
+        self.scout = User.objects.create_user(username="scout", password="pass12345!", role="scout")
+        self.client.force_login(self.scout)
+
+    def test_no_profile_yet_shows_plain_link(self):
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "My scout profile")
+        self.assertNotContains(response, "nav-org-name")
+
+    def test_unverified_scout_sees_organisation_and_waiting_badge(self):
+        ScoutProfile.objects.create(user=self.scout, organisation="Kigali Stars Academy", district="gasabo")
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Kigali Stars Academy")
+        self.assertContains(response, "Not verified yet")
+        self.assertNotContains(response, "</svg> Verified</span>")
+
+    def test_verified_scout_sees_verified_badge(self):
+        ScoutProfile.objects.create(user=self.scout, organisation="Kigali Stars Academy", district="gasabo", is_verified=True)
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "Kigali Stars Academy")
+        self.assertContains(response, "Verified</span>")
+        self.assertNotContains(response, "Not verified yet")
+
+    def test_organisation_name_is_escaped(self):
+        ScoutProfile.objects.create(user=self.scout, organisation="<b>Club</b>", district="gasabo")
+        response = self.client.get(reverse("home"))
+        self.assertContains(response, "&lt;b&gt;Club&lt;/b&gt;")
+
+    def test_players_do_not_see_it(self):
+        player = User.objects.create_user(username="p", password="pass12345!", role="player")
+        self.client.force_login(player)
+        self.assertNotContains(self.client.get(reverse("home")), "nav-org")
