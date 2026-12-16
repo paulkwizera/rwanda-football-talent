@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<section class="container error-page">
+  <p class="error-code" aria-hidden="true">404</p>
+  <h1>This page is out of play</h1>
+  <p class="muted">The link may be old, or the player may have hidden their profile.</p>
+  <div class="hero-actions">
+    {% if user.is_authenticated %}
+      <a href="{% url 'accounts:dashboard' %}" class="btn">Go to my dashboard</a>
+    {% else %}
+      <a href="{% url 'home' %}" class="btn">Go to the home page</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

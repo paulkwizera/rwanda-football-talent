@@ -32,4 +32,4 @@ class PlayerVideo(models.Model):
 
     @property
     def thumbnail_url(self):
-        return f"https://i.ytimg.com/vi/{self.youtube_id}/hqdefault.jpg"
+        return f"https://i.ytimg.com/vi/{self.youtube_id}/mqdefault.jpg"

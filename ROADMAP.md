@@ -12,7 +12,7 @@ If a day's task feels too big, split it over two days. That's two commits.
 - [x] **Day 4:** Add a `seed_players` management command that creates 50 fake players for testing search.
 - [x] **Day 5:** Add sorting to search results (newest, youngest, tallest).
 - [x] **Day 6:** Show the scout's organisation and a "Verified" badge in the top bar.
-- [ ] **Day 7:** Add a custom 404 and 403 page that match the site style.
+- [x] **Day 7:** Add a custom 404 and 403 page that match the site style.
 
 ## Week 2: Player videos
 

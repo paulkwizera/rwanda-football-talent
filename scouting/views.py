@@ -69,6 +69,11 @@ def search(request):
             "page": page,
             "total": page.paginator.count,
             "querystring": params.urlencode(),
+            # How many filters are in use (sort order doesn't count), for the
+            # "Filters" heading on phones where the panel starts closed.
+            "active_filters": sum(
+                1 for key, values in params.lists() if key != "sort" and any(values)
+            ),
         },
     )
 

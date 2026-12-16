@@ -336,3 +336,51 @@ p.with-icon { display: flex; }
 .note-card h2 { display: flex; align-items: center; gap: .45rem; }
 .note-card h2 .icon { color: var(--green); }
 #note { scroll-margin-top: 6rem; }
+
+/* ---- Phones: a compact top bar ---- */
+/* Before: the nav wrapped onto up to three lines and stayed stuck to the top,
+   covering a third of a small screen. Now it is one row that scrolls sideways,
+   and the bar only sticks on wider screens. */
+@media (max-width: 720px) {
+  .topbar { position: static; }
+  .topbar-inner { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: .35rem; padding-bottom: .45rem; }
+  .nav { flex-wrap: nowrap; overflow-x: auto; gap: .9rem; padding-bottom: .2rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 2rem; }
+  .nav > * { flex-shrink: 0; white-space: nowrap; }
+  .nav a, .link-button { font-size: .9rem; }
+  .profile-action, .profile-action .btn { width: 100%; }
+  .profile-id { gap: .75rem; }
+}
+
+/* Keyboard focus, visible everywhere */
+a:focus-visible, button:focus-visible, summary:focus-visible, .btn:focus-visible {
+  outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px;
+}
+
+/* ---- Search filters: a panel that folds away on phones ---- */
+.filters-panel > summary { list-style: none; cursor: pointer; margin-bottom: 0; }
+.filters-panel > summary::-webkit-details-marker { display: none; }
+.filters-panel[open] > summary { margin-bottom: 1rem; }
+.filters-panel > summary::after {
+  content: ""; margin-left: auto; width: 9px; height: 9px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform .15s;
+}
+.filters-panel[open] > summary::after { transform: rotate(-135deg); }
+.filters-count { background: var(--yellow); color: var(--ink); font-size: .78rem; font-weight: 650; padding: .1rem .55rem; border-radius: 999px; }
+@media (min-width: 900px) { .filters-panel > summary { pointer-events: none; } .filters-panel > summary::after { display: none; } }
+
+/* ---- Footer flag ---- */
+.footer .flag { border-radius: 2px; box-shadow: 0 0 0 1px var(--line); }
+
+/* ---- 403 / 404 pages ---- */
+.error-page { padding-top: 4rem; padding-bottom: 5rem; max-width: 640px; }
+.error-code {
+  font-size: clamp(5rem, 22vw, 9rem); font-weight: 800; line-height: .9; letter-spacing: -.05em; margin: 0 0 1rem;
+  color: transparent; -webkit-text-stroke: 3px var(--green);
+  background: linear-gradient(180deg, transparent 62%, var(--yellow) 62% 80%, transparent 80%);
+  display: inline-block;
+}
+.error-page h1 { font-size: clamp(1.6rem, 5vw, 2.3rem); }
+.error-page .muted { margin-bottom: 1.5rem; max-width: 46ch; }

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 {% block title %}Find players{% endblock %}
+
 {% block content %}
 <div class="container section-tight">
   <div class="page-head">
@@ -10,12 +11,18 @@
 
   <div class="search-layout">
     <aside class="card filters">
-      <h2 class="filters-title">{% include "includes/icon.html" with name="search" %} Filters</h2>
-      <form method="get">
-        {% include "includes/form_fields.html" %}
-        <button type="submit" class="btn btn-block">Search</button>
-        <a href="{% url 'scouting:search' %}" class="muted center block">Clear filters</a>
-      </form>
+      {# Open on wide screens; on phones it starts closed so results come first (see filters.js). #}
+      <details class="filters-panel" open>
+        <summary class="filters-title">
+          {% include "includes/icon.html" with name="search" %} Filters
+          {% if active_filters %}<span class="filters-count">{{ active_filters }} on</span>{% endif %}
+        </summary>
+        <form method="get">
+          {% include "includes/form_fields.html" %}
+          <button type="submit" class="btn btn-block">Search</button>
+          <a href="{% url 'scouting:search' %}" class="muted center block">Clear filters</a>
+        </form>
+      </details>
     </aside>
 
     <section>
@@ -40,4 +47,8 @@
     </section>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/filters.js' %}" defer></script>
 {% endblock %}

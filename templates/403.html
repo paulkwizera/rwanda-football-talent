@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Not for this account{% endblock %}
+{% block content %}
+<section class="container error-page">
+  <p class="error-code" aria-hidden="true">403</p>
+  <h1>This page isn't for your account</h1>
+  <p class="muted">{% if user.is_authenticated %}Some pages are only for players, others only for scouts and academies.{% else %}Log in to see this page.{% endif %}</p>
+  <div class="hero-actions">
+    {% if user.is_authenticated %}
+      <a href="{% url 'accounts:dashboard' %}" class="btn">Go to my dashboard</a>
+    {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn">Log in</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
