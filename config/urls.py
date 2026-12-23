@@ -3,11 +3,12 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from .views import home
+from .views import home, photo_credits
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home, name="home"),
+    path("photo-credits/", photo_credits, name="photo_credits"),
     path("accounts/", include("accounts.urls")),
     path("players/", include("players.urls")),
     path("scouting/", include("scouting.urls")),

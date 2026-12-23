@@ -2,7 +2,10 @@
 {% load static %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<section class="hero">
+<section class="hero hero-photo">
+  <img class="hero-bg" src="{% static 'img/photos/hero-1600.webp' %}"
+       srcset="{% static 'img/photos/hero-800.webp' %} 800w, {% static 'img/photos/hero-1600.webp' %} 1600w"
+       sizes="100vw" width="1600" height="1067" alt="Two boys playing football on a red-dirt pitch in Rwanda" fetchpriority="high">
   <div class="container hero-grid">
     <div class="hero-text">
       <span class="eyebrow">Free for every player in Rwanda</span>
@@ -17,9 +20,6 @@
         <div><strong>{{ recruiter_count }}</strong><span>scouts &amp; academies</span></div>
         <div><strong>30</strong><span>districts</span></div>
       </div>
-    </div>
-    <div class="hero-art">
-      <img src="{% static 'img/hero-pitch.svg' %}" alt="A football pitch with players, a player profile card and a scout search" width="600" height="480">
     </div>
   </div>
 </section>
@@ -46,6 +46,24 @@
 </section>
 
 <section class="container section">
+  <h2 class="section-title">From every pitch in Rwanda</h2>
+  <div class="pitch-grid">
+    <figure class="pitch-photo">
+      <img src="{% static 'img/photos/goalpost-900.webp' %}" srcset="{% static 'img/photos/goalpost-480.webp' %} 480w, {% static 'img/photos/goalpost-900.webp' %} 900w" sizes="(min-width: 760px) 360px, 100vw" width="900" height="600" loading="lazy" alt="Children playing football in front of a wooden goalpost">
+      <figcaption>Where the love of the game starts</figcaption>
+    </figure>
+    <figure class="pitch-photo">
+      <img src="{% static 'img/photos/turf-900.webp' %}" srcset="{% static 'img/photos/turf-480.webp' %} 480w, {% static 'img/photos/turf-900.webp' %} 900w" sizes="(min-width: 760px) 360px, 100vw" width="900" height="600" loading="lazy" alt="Boys in team kits competing for the ball on green turf">
+      <figcaption>Academy football</figcaption>
+    </figure>
+    <figure class="pitch-photo">
+      <img src="{% static 'img/photos/team-900.webp' %}" srcset="{% static 'img/photos/team-480.webp' %} 480w, {% static 'img/photos/team-900.webp' %} 900w" sizes="(min-width: 760px) 360px, 100vw" width="900" height="600" loading="lazy" alt="A football team in red shirts posing together on their pitch">
+      <figcaption>A team in Ruhango District</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="container section">
   <div class="feature-band">
     <div class="feature">
       {% include "includes/icon.html" with name="map" %}
@@ -62,7 +80,7 @@
   </div>
 </section>
 
-<section class="cta-band">
+<section class="cta-band cta-photo">
   <div class="container cta-inner">
     <div>
       <h2>Scouting for an academy or club?</h2>
