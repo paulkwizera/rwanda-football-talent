@@ -6,6 +6,7 @@ A talent platform for young footballers in Rwanda.
 - **Scouts and academies** search players by position, age range, height, district, foot and more, and sort the results by newest, youngest or tallest. Then they visit the player's pitch to watch them train.
 - **Highlight videos:** players add up to 5 YouTube clips (goals, saves, skills). Each clip shows as a thumbnail, and the YouTube player only loads when someone taps it, which saves mobile data. Scouts can filter for players who have videos.
 - **Shortlist:** scouts and academies save players they like to a private list, with a private note on each one. Players who hide their profile also drop out of it.
+- **Profile views:** players see how many scouts and academies viewed their profile in the last 7 days, but not who.
 - **Coming next:** messaging and trial invitations, and training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
 
 > "Impano" is a working name. Rename it whenever you like.

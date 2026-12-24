@@ -11,6 +11,15 @@
     <a href="{% url 'players:my_profile' %}" class="btn">View my profile</a>
   </div>
 
+  <div class="notice">
+    {% include "includes/icon.html" with name="search" %}
+    {% if views_this_week %}
+      <strong>{{ views_this_week }} {% if views_this_week == 1 %}scout or academy{% else %}scouts and academies{% endif %} viewed your profile this week</strong>
+    {% else %}
+      <span>No scouts have viewed your profile this week. Adding a photo or a highlight video helps you stand out.</span>
+    {% endif %}
+  </div>
+
   <div class="stat-strip">
     <div class="stat">{% include "includes/icon.html" with name="star" %}<span>Profile complete</span><strong>{{ completeness }}%</strong></div>
     <div class="stat">{% include "includes/icon.html" with name="play" %}<span>Highlight videos</span><strong>{{ video_count }}<small> / {{ max_videos }}</small></strong></div>

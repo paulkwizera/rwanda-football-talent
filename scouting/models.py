@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 from players.choices import DISTRICTS
 
@@ -59,3 +60,34 @@ class ShortlistEntry(models.Model):
 
     def __str__(self):
         return f"{self.recruiter} saved {self.player}"
+
+
+class ProfileView(models.Model):
+    """The latest time a scout or academy opened a player's profile.
+
+    One row per pair, so each account counts once however often it visits.
+    Players only ever see the total, never who looked.
+    """
+
+    recruiter = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="profile_views",
+    )
+    player = models.ForeignKey(
+        "players.PlayerProfile",
+        on_delete=models.CASCADE,
+        related_name="profile_views",
+    )
+    last_viewed_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-last_viewed_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recruiter", "player"], name="unique_profile_view"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.recruiter} viewed {self.player}"

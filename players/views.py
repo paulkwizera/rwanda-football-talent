@@ -1,11 +1,14 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from accounts.decorators import player_required
 from scouting.forms import ShortlistNoteForm
-from scouting.models import ShortlistEntry
+from scouting.models import ProfileView, ShortlistEntry
 from videos.forms import PlayerVideoForm
 from videos.models import MAX_VIDEOS_PER_PLAYER
 
@@ -44,6 +47,7 @@ def player_dashboard(request):
         return redirect("players:edit_profile")
 
     video_count = profile.videos.count()
+    week_ago = timezone.now() - timedelta(days=7)
     checklist = [
         ("Profile picture", bool(profile.photo)),
         ("Cover picture", bool(profile.cover_photo)),
@@ -61,6 +65,7 @@ def player_dashboard(request):
             "checklist": checklist,
             "completeness": round(100 * done / len(checklist)),
             "video_count": video_count,
+            "views_this_week": profile.profile_views.filter(last_viewed_at__gte=week_ago).count(),
             "max_videos": MAX_VIDEOS_PER_PLAYER,
         },
     )
@@ -85,6 +90,10 @@ def player_detail(request, pk):
     is_owner = player.user_id == request.user.id
     if not is_owner and not (request.user.is_recruiter and player.is_visible):
         raise Http404
+    if request.user.is_recruiter and not is_owner:
+        ProfileView.objects.update_or_create(
+            recruiter=request.user, player=player, defaults={"last_viewed_at": timezone.now()}
+        )
     can_shortlist = request.user.is_recruiter
     saved_entry = None
     if can_shortlist:

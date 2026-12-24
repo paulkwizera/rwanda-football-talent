@@ -1,13 +1,14 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from players.models import PlayerProfile
 
 from .filters import filter_players, years_ago
-from .models import ScoutProfile, ShortlistEntry
+from .models import ProfileView, ScoutProfile, ShortlistEntry
 
 
 def make_player(username, dob, position="ST", height=175, **extra):
@@ -338,3 +339,61 @@ class TopBarOrganisationTests(TestCase):
         player = User.objects.create_user(username="p", password="pass12345!", role="player")
         self.client.force_login(player)
         self.assertNotContains(self.client.get(reverse("home")), "nav-org")
+
+
+class ProfileViewTests(TestCase):
+    """Players see how many scouts looked at them this week, but never who."""
+
+    def setUp(self):
+        self.player = make_player("p1", date(2005, 1, 1))
+        self.scout = User.objects.create_user(username="scout", password="pass12345!", role="scout")
+        ScoutProfile.objects.create(user=self.scout, organisation="Kigali Scouts", district="gasabo")
+        self.academy = User.objects.create_user(username="acad", password="pass12345!", role="academy")
+
+    def visit(self, user, player=None):
+        self.client.force_login(user)
+        return self.client.get(reverse("players:detail", args=[(player or self.player).pk]))
+
+    def dashboard(self):
+        self.client.force_login(self.player.user)
+        return self.client.get(reverse("accounts:dashboard"))
+
+    def test_no_views_yet(self):
+        response = self.dashboard()
+        self.assertEqual(response.context["views_this_week"], 0)
+        self.assertContains(response, "No scouts have viewed your profile this week")
+
+    def test_each_scout_or_academy_counts_once(self):
+        self.visit(self.scout)
+        self.visit(self.scout)
+        self.assertContains(self.dashboard(), "1 scout or academy viewed your profile this week")
+        self.visit(self.academy)
+        self.assertContains(self.dashboard(), "2 scouts and academies viewed your profile this week")
+
+    def test_own_visits_do_not_count(self):
+        self.visit(self.player.user)
+        self.client.get(reverse("players:my_profile"))
+        self.assertFalse(ProfileView.objects.exists())
+
+    def test_other_players_and_hidden_profiles_do_not_count(self):
+        hidden = make_player("p2", date(2006, 1, 1), is_visible=False)
+        self.assertEqual(self.visit(hidden.user).status_code, 404)
+        self.assertEqual(self.visit(self.scout, hidden).status_code, 404)
+        self.assertFalse(ProfileView.objects.exists())
+
+    def test_old_views_drop_out_and_a_new_visit_counts_again(self):
+        self.visit(self.scout)
+        ProfileView.objects.update(last_viewed_at=timezone.now() - timedelta(days=8))
+        self.assertEqual(self.dashboard().context["views_this_week"], 0)
+        self.visit(self.scout)
+        self.assertEqual(self.dashboard().context["views_this_week"], 1)
+
+    def test_views_of_other_players_are_not_mixed_in(self):
+        self.visit(self.scout, make_player("p2", date(2006, 1, 1)))
+        self.assertEqual(self.dashboard().context["views_this_week"], 0)
+
+    def test_player_is_not_told_who_looked(self):
+        self.visit(self.scout)
+        response = self.dashboard()
+        self.assertNotContains(response, "Kigali Scouts")
+        self.assertNotContains(response, self.scout.username + "<")
