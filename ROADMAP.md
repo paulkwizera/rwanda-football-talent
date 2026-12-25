@@ -42,7 +42,7 @@ If a day's task feels too big, split it over two days. That's two commits.
 - [x] **Day 25:** Let scouts save players to a shortlist.
 - [x] **Day 26:** Add notes on shortlisted players that only the scout can see.
 - [x] **Day 27:** Record profile views and show players "X scouts viewed your profile this week".
-- [ ] **Day 28:** Create a simple stats page for admins: players per district, per position, per age.
+- [x] **Day 28:** Create a simple stats page for admins: players per district, per position, per age.
 - [ ] **Day 29:** Add charts to the stats page.
 - [ ] **Day 30:** Add a "Scout visit" log: the date a scout went to watch a player at their pitch.
 

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Player stats{% endblock %}
+{% block content %}
+<div class="container section-tight">
+  <div class="page-head">
+    <span class="eyebrow eyebrow-dark">Admin</span>
+    <h1>Player stats</h1>
+    <p class="muted">Every player on the site, including those who hide their profile from searches.</p>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat">{% include "includes/icon.html" with name="user" %}<span>Players</span><strong>{{ total }}</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="search" %}<span>Visible in search</span><strong>{{ visible }}</strong></div>
+    <div class="stat">{% include "includes/icon.html" with name="eye-off" %}<span>Hidden</span><strong>{{ hidden }}</strong></div>
+  </div>
+
+  <div class="stats-grid">
+    <div>
+      <section class="card">
+        <h2>By main position</h2>
+        <table class="stats-table">
+          <thead><tr><th scope="col">Position</th><th scope="col">Players</th></tr></thead>
+          <tbody>
+            {% for label, count in positions %}
+              <tr{% if not count %} class="is-zero"{% endif %}><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+      <section class="card">
+        <h2>By age</h2>
+        <table class="stats-table">
+          <thead><tr><th scope="col">Age group</th><th scope="col">Players</th></tr></thead>
+          <tbody>
+            {% for label, count in ages %}
+              <tr{% if not count %} class="is-zero"{% endif %}><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+    <section class="card">
+      <h2>By district</h2>
+      <table class="stats-table">
+        <thead><tr><th scope="col">District</th><th scope="col">Players</th></tr></thead>
+        {% for province in provinces %}
+          <tbody>
+            <tr class="stats-province"><th scope="rowgroup">{{ province.name }}</th><td>{{ province.total }}</td></tr>
+            {% for label, count in province.districts %}
+              <tr{% if not count %} class="is-zero"{% endif %}><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        {% endfor %}
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

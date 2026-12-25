@@ -22,5 +22,18 @@ def role_required(*roles):
     return decorator
 
 
+def staff_required(view_func):
+    """Allow a view only for logged-in admins (accounts with staff status)."""
+
+    @wraps(view_func)
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return wrapper
+
+
 player_required = role_required(User.Role.PLAYER)
 recruiter_required = role_required(User.Role.SCOUT, User.Role.ACADEMY)

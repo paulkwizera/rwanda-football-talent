@@ -45,6 +45,7 @@
               </a>
             {% endwith %}
           {% endif %}
+          {% if user.is_staff %}<a href="{% url 'stats' %}">Stats</a>{% endif %}
           <form method="post" action="{% url 'accounts:logout' %}" class="inline">
             {% csrf_token %}
             <button type="submit" class="link-button">Log out</button>

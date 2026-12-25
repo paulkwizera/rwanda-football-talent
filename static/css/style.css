@@ -410,3 +410,14 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .btn:focus-visible
 .credits { display: grid; gap: 1rem; padding: 0; margin: 1.25rem 0; list-style: none; }
 .credits li { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; align-items: center; }
 .credits img { border-radius: 10px; width: 120px; height: 80px; object-fit: cover; }
+
+/* ---------- Admin stats ---------- */
+.stats-grid { display: grid; gap: 0 1rem; }
+@media (min-width: 760px) { .stats-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+.stats-table { width: 100%; border-collapse: collapse; }
+.stats-table th, .stats-table td { padding: .45rem .25rem; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.stats-table td, .stats-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.stats-table td { font-weight: 650; }
+.stats-table thead th { font-size: .8rem; color: var(--muted); }
+.stats-table .is-zero > * { color: var(--muted); font-weight: 400; }
+.stats-table .stats-province > * { padding-top: .9rem; color: var(--green); font-weight: 700; }

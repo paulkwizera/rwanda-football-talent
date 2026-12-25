@@ -1,7 +1,12 @@
+from django.db.models import Count
 from django.shortcuts import render
 
+from accounts.decorators import staff_required
 from accounts.models import User
+from players.choices import DISTRICTS, POSITIONS
 from players.models import PlayerProfile
+from scouting.filters import filter_players
+from scouting.views import AGE_GROUPS
 
 
 def home(request):
@@ -12,6 +17,51 @@ def home(request):
         ).count(),
     }
     return render(request, "home.html", context)
+
+
+def count_by(players, field):
+    """{value: number of players} for one field. Values nobody has are left out."""
+    # order_by() clears the default ordering, which would split the groups.
+    return dict(players.order_by().values_list(field).annotate(Count("pk")))
+
+
+@staff_required
+def stats(request):
+    """Player numbers for admins. Counts hidden players too, but names nobody."""
+    players = PlayerProfile.objects.all()
+    total = players.count()
+    visible = players.filter(is_visible=True).count()
+
+    by_position = count_by(players, "position")
+    by_district = count_by(players, "district")
+
+    provinces = []
+    for name, districts in DISTRICTS:
+        rows = [(label, by_district.get(code, 0)) for code, label in districts]
+        provinces.append(
+            {"name": name, "districts": rows, "total": sum(count for _, count in rows)}
+        )
+
+    ages = [
+        (label, filter_players(players, {"age_min": low, "age_max": high}).count())
+        for label, low, high in AGE_GROUPS
+    ]
+    other_ages = total - sum(count for _, count in ages)
+    if other_ages:
+        ages.append(("Other ages", other_ages))
+
+    return render(
+        request,
+        "stats.html",
+        {
+            "total": total,
+            "visible": visible,
+            "hidden": total - visible,
+            "positions": [(label, by_position.get(code, 0)) for code, label in POSITIONS],
+            "ages": ages,
+            "provinces": provinces,
+        },
+    )
 
 
 COMMONS = "https://commons.wikimedia.org/wiki/File:"
