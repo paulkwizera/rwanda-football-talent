@@ -32,14 +32,15 @@ class PlayerProfileForm(forms.ModelForm):
          ["position", "secondary_position", "preferred_foot", "height_cm", "weight_kg", "current_team"]),
         ("Where scouts can watch you", "Scouts use this to come and see you train.",
          ["training_pitch", "training_days"]),
-        ("Parent or guardian", "Required if you are under 18. Scouts contact them, not you.",
+        ("Parent or guardian", "Required if you are under 18. Scouts can only message you after we call them and they agree.",
          ["guardian_name", "guardian_phone"]),
         ("Visibility", "", ["open_to_trials", "is_visible"]),
     ]
 
     class Meta:
         model = PlayerProfile
-        exclude = ("user", "created_at", "updated_at")
+        # guardian_agreed is for admins only.
+        exclude = ("user", "guardian_agreed", "created_at", "updated_at")
         widgets = {
             "date_of_birth": forms.DateInput(attrs={"type": "date"}),
             "bio": forms.Textarea(attrs={"rows": 4, "placeholder": "Tell scouts about your game, your strengths and your goals."}),
@@ -49,6 +50,14 @@ class PlayerProfileForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        # Locked once saved: otherwise a player under 18 could make themselves
+        # an adult and skip the guardian rules. Admins can correct it.
+        dob = self.fields["date_of_birth"]
+        if self.instance.pk:
+            dob.disabled = True  # Django then ignores any submitted value
+            dob.help_text = "This can't be changed. If it is wrong, ask an admin to correct it."
+        else:
+            dob.help_text = "Check it carefully. You can't change it later."
         # Remember the current files so replaced ones can be deleted.
         self._old_files = {name: getattr(self.instance, name).name for name in IMAGE_FIELDS}
         # URLs of the saved pictures, for the previews. (Read now, because after a
@@ -89,6 +98,8 @@ class PlayerProfileForm(forms.ModelForm):
 
     def clean_date_of_birth(self):
         dob = self.cleaned_data["date_of_birth"]
+        if self.instance.pk:
+            return dob  # locked, so the player couldn't fix an error here
         if dob >= date.today():
             raise forms.ValidationError("Date of birth must be in the past.")
         age = calculate_age(dob)
@@ -108,6 +119,9 @@ class PlayerProfileForm(forms.ModelForm):
 
     def save(self, commit=True):
         profile = super().save(commit=False)
+        # The agreement was with the old guardian, so an admin must call again.
+        if {"guardian_name", "guardian_phone"} & set(self.changed_data):
+            profile.guardian_agreed = False
         for name in IMAGE_FIELDS:
             new_upload = isinstance(self.cleaned_data.get(name), UploadedFile)
             if self.cleaned_data.get(f"remove_{name}") and not new_upload:

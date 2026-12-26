@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Message {{ player.user }}{% endblock %}
+{% block content %}
+<div class="container section-tight chat-page">
+  <p><a href="{% url 'players:detail' player.pk %}">← Back to profile</a></p>
+  <h1>Message {{ player.user }}</h1>
+  {% include "messaging/_safety.html" %}
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% include "includes/field.html" with field=form.body %}
+    <button type="submit" class="btn">Send message</button>
+  </form>
+</div>
+{% endblock %}

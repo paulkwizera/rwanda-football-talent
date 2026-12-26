@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "players",
     "scouting",
     "videos",
+    "messaging",
 ]
 
 MIDDLEWARE = [

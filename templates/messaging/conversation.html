@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Messages with {% if is_recruiter %}{{ player.user }}{% else %}{{ chat.recruiter }}{% endif %}{% endblock %}
+{% block content %}
+<div class="container section-tight chat-page">
+  <p><a href="{% url 'messaging:inbox' %}">← All messages</a></p>
+  {% if is_recruiter %}
+    <h1>{% if player.is_visible %}<a href="{% url 'players:detail' player.pk %}">{{ player.user }}</a>{% else %}{{ player.user }}{% endif %}</h1>
+  {% else %}
+    <h1>{{ chat.recruiter }}</h1>
+    {% with org=chat.recruiter.scout_profile %}{% if org %}
+      <p>{{ org.organisation }} {% if org.is_verified %}<span class="badge">{% include "includes/icon.html" with name="shield" %} Verified</span>{% else %}<span class="badge badge-grey">Not verified</span>{% endif %}</p>
+    {% endif %}{% endwith %}
+  {% endif %}
+  {% include "messaging/_safety.html" %}
+
+  <ol class="chat-thread">
+    {% for message in thread %}
+      <li class="chat-bubble{% if message.sender_id == user.id %} chat-mine{% endif %}">
+        <span class="sr-only">{{ message.sender }}:</span>
+        <div>{{ message.body|linebreaksbr }}</div>
+        <time class="small" datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"j M, H:i" }}</time>
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if chat.is_open %}
+    <form method="post" class="card" id="reply">
+      {% csrf_token %}
+      {% include "includes/field.html" with field=form.body %}
+      <button type="submit" class="btn">Send</button>
+    </form>
+  {% else %}
+    <p class="notice">{% include "includes/icon.html" with name="shield" %} This conversation is closed. You can read it but not send new messages.</p>
+  {% endif %}
+</div>
+{% endblock %}

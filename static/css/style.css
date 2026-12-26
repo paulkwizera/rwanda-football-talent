@@ -421,3 +421,18 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .btn:focus-visible
 .stats-table thead th { font-size: .8rem; color: var(--muted); }
 .stats-table .is-zero > * { color: var(--muted); font-weight: 400; }
 .stats-table .stats-province > * { padding-top: .9rem; color: var(--green); font-weight: 700; }
+
+/* Messages */
+.contact-message { margin: 0 0 1rem; }
+.chat-page { max-width: 720px; }
+.safety-notice { margin-bottom: .6rem; }
+.chat-row { display: block; color: var(--ink); text-decoration: none; padding: 1rem 1.2rem; }
+.chat-row:hover { border-color: var(--green); }
+.chat-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.chat-row-top .small { white-space: nowrap; }
+.chat-preview { display: block; overflow-wrap: anywhere; }
+.chat-thread { list-style: none; margin: 1rem 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
+.chat-bubble { align-self: flex-start; max-width: 85%; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: .6rem .9rem; overflow-wrap: anywhere; }
+.chat-bubble time { color: var(--muted); }
+.chat-mine { align-self: flex-end; background: var(--green); border-color: var(--green); color: #fff; }
+.chat-mine time { color: #fff; opacity: .85; }

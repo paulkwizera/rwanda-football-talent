@@ -27,9 +27,11 @@
               {% endif %}
               My profile
             </a>
+            <a href="{% url 'messaging:inbox' %}">{% include "includes/icon.html" with name="mail" %} Messages</a>
           {% elif user.is_recruiter %}
             <a href="{% url 'scouting:search' %}">{% include "includes/icon.html" with name="search" %} Find players</a>
             <a href="{% url 'scouting:shortlist' %}">{% include "includes/icon.html" with name="star" %} Shortlist</a>
+            <a href="{% url 'messaging:inbox' %}">{% include "includes/icon.html" with name="mail" %} Messages</a>
             {% with org=user.scout_profile %}
               <a href="{% url 'scouting:edit_profile' %}" class="nav-org">
                 {% if org %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="container section-tight chat-page">
+  <h1>Messages</h1>
+  {% for chat in page %}
+    <a href="{% url 'messaging:conversation' chat.pk %}" class="card chat-row">
+      <span class="chat-row-top">
+        <strong>{% if chat.recruiter_id == user.id %}{{ chat.player.user }}{% else %}{{ chat.recruiter }}{% if chat.recruiter.scout_profile %} · {{ chat.recruiter.scout_profile.organisation }}{% endif %}{% endif %}</strong>
+        <span class="muted small">{{ chat.last_at|date:"j M, H:i" }}</span>
+      </span>
+      <span class="muted chat-preview">{{ chat.last_body|truncatechars:90 }}</span>
+    </a>
+  {% empty %}
+    <div class="card empty">
+      {% include "includes/icon.html" with name="mail" %}
+      <p>{% if user.is_recruiter %}No messages yet. Open a player's profile and tap "Message".{% else %}No messages yet. When a verified scout or academy writes to you, you'll see it here.{% endif %}</p>
+    </div>
+  {% endfor %}
+
+  {% if page.has_other_pages %}
+    <nav class="pagination">
+      {% if page.has_previous %}<a class="btn btn-small btn-outline" href="?page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+      <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn btn-small btn-outline" href="?page={{ page.next_page_number }}">Next →</a>{% endif %}
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}

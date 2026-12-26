@@ -59,6 +59,13 @@ class PlayerProfile(models.Model):
     # Players under 18 must give a parent/guardian contact.
     guardian_name = models.CharField(max_length=100, blank=True)
     guardian_phone = models.CharField(max_length=20, blank=True)
+    # Set by an admin after calling the guardian. Never let players edit this.
+    guardian_agreed = models.BooleanField(
+        "Guardian agreed to messages",
+        default=False,
+        help_text="Tick only after calling the guardian on the number above and they agree "
+        "that verified scouts may message this player.",
+    )
 
     open_to_trials = models.BooleanField(default=True)
     is_visible = models.BooleanField(
@@ -83,6 +90,14 @@ class PlayerProfile(models.Model):
     @property
     def is_minor(self):
         return self.age < 18
+
+    @property
+    def can_be_messaged(self):
+        """Visible players can be messaged, but under-18s only once an admin
+        has recorded that their guardian agreed."""
+        if not (self.is_visible and self.user.is_active):
+            return False
+        return not self.is_minor or self.guardian_agreed
 
     @property
     def primary_spot(self):

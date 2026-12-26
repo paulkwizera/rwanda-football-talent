@@ -106,6 +106,9 @@ def player_detail(request, pk):
         "saved_entry": saved_entry,
         "note_form": ShortlistNoteForm(instance=saved_entry) if saved_entry else None,
         "can_see_contact": is_owner or request.user.is_verified_recruiter,
+        "can_message": (
+            not is_owner and request.user.is_verified_recruiter and player.can_be_messaged
+        ),
         "videos": list(player.videos.all()),
     }
     return render(request, "players/profile_detail.html", context)

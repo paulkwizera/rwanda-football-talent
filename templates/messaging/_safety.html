@@ -1,0 +1,15 @@
+{# Needs: player, is_recruiter, show_guardian #}
+{% if player.is_minor %}
+  <div class="notice safety-notice">
+    {% include "includes/icon.html" with name="shield" %}
+    <div>
+      {% if is_recruiter %}
+        <strong>This player is under 18.</strong> Arrange every visit or trial with their parent or guardian, and never ask to meet the player alone.
+        {% if show_guardian %}<br>Guardian: <strong>{{ player.guardian_name }}</strong>, <a href="tel:{{ player.guardian_phone }}">{{ player.guardian_phone }}</a>{% endif %}
+      {% else %}
+        <strong>Stay safe.</strong> Show these messages to your parent or guardian. Never meet a scout alone, and never send money or private photos.
+      {% endif %}
+    </div>
+  </div>
+{% endif %}
+<p class="muted small">To keep players safe, Impano Football admins can read these messages.</p>

@@ -195,7 +195,13 @@
 
         <section class="card contact-card">
           <h2>Contact</h2>
+          {% if can_message %}
+            <a href="{% url 'messaging:start' player.pk %}" class="btn btn-block contact-message">{% include "includes/icon.html" with name="mail" %} Message</a>
+          {% endif %}
           {% if can_see_contact %}
+            {% if player.is_minor and not player.guardian_agreed %}
+              <p class="muted small">{% if is_owner %}Scouts can message you here after we call your parent or guardian and they agree.{% else %}Messages open once we have spoken to their parent or guardian.{% endif %}</p>
+            {% endif %}
             {% if player.is_minor %}
               <p class="notice">{% include "includes/icon.html" with name="shield" %} Under 18: please contact their parent or guardian.</p>
               <p class="with-icon">{% include "includes/icon.html" with name="user" %} <strong>{{ player.guardian_name }}</strong></p>
