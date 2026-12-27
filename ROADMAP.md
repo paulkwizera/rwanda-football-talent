@@ -28,12 +28,12 @@ If a day's task feels too big, split it over two days. That's two commits.
 
 - [x] **Day 15:** Create a `messaging` app with `Conversation` and `Message` models.
 - [x] **Day 16:** Let verified scouts start a conversation from a player's profile.
-- [ ] **Day 17:** Build an inbox page listing conversations, newest first, with unread counts. (The page is done; unread counts are left.)
+- [x] **Day 17:** Build an inbox page listing conversations, newest first, with unread counts.
 - [x] **Day 18:** Build the conversation page (read and reply).
 - [x] **Day 19:** For under-18 players, show the guardian's phone in every conversation and add a safety notice.
 - [ ] **Day 20:** Create a `TrialInvite` model (scout, player, date, venue, status: pending, accepted, declined).
 - [ ] **Day 21:** Let scouts send trial invites, and players accept or decline them.
-- [ ] **Day 22:** Show an unread messages and invites badge in the top bar.
+- [ ] **Day 22:** Show an unread messages and invites badge in the top bar. (Messages are done; invites are left.)
 - [ ] **Day 23:** Add a "Report this account" button that flags a scout for admin review.
 - [ ] **Day 24:** Write tests for messaging and invites.
 

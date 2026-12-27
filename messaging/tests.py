@@ -301,3 +301,66 @@ class AdminTests(MessagingTestCase):
     def test_admin_can_record_the_agreement(self):
         url = reverse("admin:players_playerprofile_change", args=[self.minor.pk])
         self.assertContains(self.client.get(url), 'name="guardian_agreed"')
+
+
+class UnreadTests(MessagingTestCase):
+    def unread(self, user):
+        """The number on the Messages link, as this user sees it."""
+        self.client.force_login(user)
+        return self.client.get(reverse("messaging:inbox")).context["unread_messages"]
+
+    def test_new_message_is_unread_for_the_receiver_only(self):
+        self.make_conversation(self.adult)
+        self.assertEqual(self.unread(self.adult.user), 1)
+        self.assertEqual(self.unread(self.scout), 0)
+        self.assertEqual(self.unread(self.minor.user), 0)
+
+    def test_opening_the_conversation_marks_it_read(self):
+        conversation = self.make_conversation(self.adult)
+        self.client.force_login(self.adult.user)
+        page = self.open_page(conversation)
+        self.assertEqual(page.context["unread_messages"], 0)
+        self.assertEqual(self.unread(self.adult.user), 0)
+
+    def test_sender_opening_it_does_not_mark_it_read(self):
+        conversation = self.make_conversation(self.adult)
+        self.client.force_login(self.scout)
+        self.open_page(conversation)
+        self.assertEqual(self.unread(self.adult.user), 1)
+
+    def test_outsider_and_admin_do_not_mark_it_read(self):
+        conversation = self.make_conversation(self.adult)
+        self.client.force_login(make_scout("other"))
+        self.open_page(conversation)
+        self.client.force_login(User.objects.create_superuser("boss", password="pass12345!"))
+        self.client.get(reverse("admin:messaging_conversation_change", args=[conversation.pk]))
+        self.assertEqual(self.unread(self.adult.user), 1)
+
+    def test_reply_is_unread_for_the_scout(self):
+        conversation = self.make_conversation(self.adult)
+        self.client.force_login(self.adult.user)
+        self.reply(conversation)
+        self.assertEqual(self.unread(self.scout), 1)
+
+    def test_inbox_counts_each_conversation(self):
+        busy = self.make_conversation(self.adult)
+        Message.objects.create(conversation=busy, sender=self.adult.user, body="One")
+        Message.objects.create(conversation=busy, sender=self.adult.user, body="Two")
+        quiet = self.make_conversation(self.agreed_minor)
+        self.client.force_login(self.scout)
+        page = self.client.get(reverse("messaging:inbox"))
+        counts = {chat.pk: chat.unread for chat in page.context["page"]}
+        self.assertEqual(counts, {busy.pk: 2, quiet.pk: 0})
+        self.assertContains(page, "2 new")
+
+    def test_badge_shows_on_other_pages(self):
+        self.make_conversation(self.adult)
+        self.client.force_login(self.adult.user)
+        page = self.client.get(reverse("players:my_profile"))
+        self.assertContains(page, 'class="nav-count"')
+        self.client.force_login(self.scout)
+        page = self.client.get(reverse("scouting:shortlist"))
+        self.assertNotContains(page, 'class="nav-count"')
+
+    def test_logged_out_pages_still_work(self):
+        self.assertEqual(self.client.get(reverse("home")).status_code, 200)

@@ -3,8 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from accounts.decorators import recruiter_required
 from players.models import PlayerProfile
@@ -28,6 +29,10 @@ def inbox(request):
         .annotate(
             last_body=Subquery(latest.values("body")[:1]),
             last_at=Subquery(latest.values("created_at")[:1]),
+            unread=Count(
+                "thread",
+                filter=Q(thread__read_at__isnull=True) & ~Q(thread__sender=request.user),
+            ),
         )
         .order_by("-last_at", "-pk")
     )
@@ -78,6 +83,12 @@ def conversation(request, pk):
             save_message(form, chat, request.user)
             return redirect("messaging:conversation", pk=chat.pk)
 
+    # Mark only the messages on this page, not one that arrives meanwhile.
+    thread = list(chat.thread.select_related("sender"))
+    unread = [m.pk for m in thread if m.read_at is None and m.sender_id != request.user.id]
+    if unread:
+        Message.objects.filter(pk__in=unread).update(read_at=timezone.now())
+
     is_recruiter = chat.recruiter_id == request.user.id
     return render(
         request,
@@ -85,7 +96,7 @@ def conversation(request, pk):
         {
             "chat": chat,
             "player": chat.player,
-            "thread": chat.thread.select_related("sender"),
+            "thread": thread,
             "form": form,
             "is_recruiter": is_recruiter,
             # The same rule as on the player's profile.

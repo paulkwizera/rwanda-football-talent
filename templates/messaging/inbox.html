@@ -4,10 +4,10 @@
 <div class="container section-tight chat-page">
   <h1>Messages</h1>
   {% for chat in page %}
-    <a href="{% url 'messaging:conversation' chat.pk %}" class="card chat-row">
+    <a href="{% url 'messaging:conversation' chat.pk %}" class="card chat-row{% if chat.unread %} chat-unread{% endif %}">
       <span class="chat-row-top">
         <strong>{% if chat.recruiter_id == user.id %}{{ chat.player.user }}{% else %}{{ chat.recruiter }}{% if chat.recruiter.scout_profile %} · {{ chat.recruiter.scout_profile.organisation }}{% endif %}{% endif %}</strong>
-        <span class="muted small">{{ chat.last_at|date:"j M, H:i" }}</span>
+        <span class="muted small">{% if chat.unread %}<span class="badge">{{ chat.unread }} new</span> {% endif %}{{ chat.last_at|date:"j M, H:i" }}</span>
       </span>
       <span class="muted chat-preview">{{ chat.last_body|truncatechars:90 }}</span>
     </a>

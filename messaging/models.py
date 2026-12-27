@@ -37,6 +37,15 @@ class Conversation(models.Model):
         )
 
 
+class MessageQuerySet(models.QuerySet):
+    def unread_for(self, user):
+        """Messages sent to this user that they haven't opened yet."""
+        return self.filter(
+            models.Q(conversation__recruiter=user) | models.Q(conversation__player__user=user),
+            read_at__isnull=True,
+        ).exclude(sender=user)
+
+
 class Message(models.Model):
     conversation = models.ForeignKey(
         Conversation, on_delete=models.CASCADE, related_name="thread"
@@ -48,6 +57,10 @@ class Message(models.Model):
     )
     body = models.TextField("Message", max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
+    # When the other person first opened it. The sender is not shown this.
+    read_at = models.DateTimeField(null=True, blank=True, editable=False)
+
+    objects = MessageQuerySet.as_manager()
 
     class Meta:
         ordering = ["created_at", "pk"]
