@@ -1,0 +1,45 @@
+{# Needs: invite, is_recruiter, can_see_guardian #}
+<article class="card trial-card">
+  <div class="chat-row-top">
+    <h3>
+      {% if is_recruiter %}
+        {% if invite.player.is_visible %}<a href="{% url 'players:detail' invite.player.pk %}">{{ invite.player.user }}</a>{% else %}{{ invite.player.user }}{% endif %}
+      {% else %}
+        {{ invite.recruiter }}{% if invite.recruiter.scout_profile %} · {{ invite.recruiter.scout_profile.organisation }}{% endif %}
+      {% endif %}
+    </h3>
+    <span class="badge{% if not invite.is_confirmed %} badge-grey{% endif %}">{{ invite.status_label }}</span>
+  </div>
+  <p class="with-icon">{% include "includes/icon.html" with name="calendar" %} <time datetime="{{ invite.starts_at|date:'c' }}">{{ invite.starts_at|date:"D j M Y, H:i" }}</time></p>
+  <p class="with-icon">{% include "includes/icon.html" with name="pin" %} {{ invite.venue }}</p>
+  {% if invite.note %}<p>{{ invite.note|linebreaksbr }}</p>{% endif %}
+
+  {% if invite.is_active %}
+    {% if invite.is_on_hold %}
+      <p class="notice">{% include "includes/icon.html" with name="shield" %} This trial is on hold and should not go ahead for now.</p>
+    {% elif invite.needs_guardian %}
+      <p class="notice">{% include "includes/icon.html" with name="phone" %} {% if is_recruiter %}We will call the player's parent or guardian.{% else %}We will call your parent or guardian.{% endif %} The trial is not confirmed until they agree.</p>
+    {% endif %}
+    {% if can_see_guardian and invite.player.is_visible %}
+      {% include "trials/_safety.html" with player=invite.player show_guardian=True %}
+    {% else %}
+      {% include "trials/_safety.html" with player=invite.player show_guardian=False %}
+    {% endif %}
+    <div class="trial-actions">
+      {% if is_recruiter %}
+        <form method="post" action="{% url 'trials:cancel' invite.pk %}" onsubmit="return confirm('Cancel this trial?');">
+          {% csrf_token %}<button type="submit" class="btn btn-small btn-outline">Cancel trial</button>
+        </form>
+      {% else %}
+        {% if invite.can_accept %}
+          <form method="post" action="{% url 'trials:accept' invite.pk %}">
+            {% csrf_token %}<button type="submit" class="btn btn-small">Accept</button>
+          </form>
+        {% endif %}
+        <form method="post" action="{% url 'trials:decline' invite.pk %}" onsubmit="return confirm('Decline this trial?');">
+          {% csrf_token %}<button type="submit" class="btn btn-small btn-outline">{% if invite.status == "accepted" %}I can't come{% else %}Decline{% endif %}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+</article>

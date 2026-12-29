@@ -198,6 +198,7 @@
           {% if can_message %}
             <a href="{% url 'messaging:start' player.pk %}" class="btn btn-block contact-message">{% include "includes/icon.html" with name="mail" %} Message</a>
           {% endif %}
+          {% if can_invite %}<a href="{% url 'trials:invite' player.pk %}" class="btn btn-block btn-outline contact-message">{% include "includes/icon.html" with name="whistle" %} Invite to a trial</a>{% endif %}
           {% if can_see_contact %}
             {% if player.is_minor and not player.guardian_agreed %}
               <p class="muted small">{% if is_owner %}Scouts can message you here after we call your parent or guardian and they agree.{% else %}Messages open once we have spoken to their parent or guardian.{% endif %}</p>

@@ -28,10 +28,12 @@
               My profile
             </a>
             <a href="{% url 'messaging:inbox' %}">{% include "includes/icon.html" with name="mail" %} Messages{% if unread_messages %} <span class="nav-count">{{ unread_messages }}<span class="sr-only"> unread</span></span>{% endif %}</a>
+            <a href="{% url 'trials:list' %}">{% include "includes/icon.html" with name="whistle" %} Trials{% if waiting_trials %} <span class="nav-count">{{ waiting_trials }}<span class="sr-only"> waiting for your answer</span></span>{% endif %}</a>
           {% elif user.is_recruiter %}
             <a href="{% url 'scouting:search' %}">{% include "includes/icon.html" with name="search" %} Find players</a>
             <a href="{% url 'scouting:shortlist' %}">{% include "includes/icon.html" with name="star" %} Shortlist</a>
             <a href="{% url 'messaging:inbox' %}">{% include "includes/icon.html" with name="mail" %} Messages{% if unread_messages %} <span class="nav-count">{{ unread_messages }}<span class="sr-only"> unread</span></span>{% endif %}</a>
+            <a href="{% url 'trials:list' %}">{% include "includes/icon.html" with name="whistle" %} Trials{% if waiting_trials %} <span class="nav-count">{{ waiting_trials }}<span class="sr-only"> waiting for your answer</span></span>{% endif %}</a>
             {% with org=user.scout_profile %}
               <a href="{% url 'scouting:edit_profile' %}" class="nav-org">
                 {% if org %}

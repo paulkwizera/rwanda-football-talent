@@ -8,8 +8,9 @@ A talent platform for young footballers in Rwanda.
 - **Shortlist:** scouts and academies save players they like to a private list, with a private note on each one. Players who hide their profile also drop out of it.
 - **Profile views:** players see how many scouts and academies viewed their profile in the last 7 days, but not who.
 - **Messages:** verified scouts and academies can message players, who can reply. Unread messages are counted in the top bar. Players under 18 can only be messaged after an admin has called their guardian and the guardian agreed.
+- **Trial invitations:** verified scouts and academies invite players to a trial with a date and venue, and players accept or decline. For players under 18, the trial is only confirmed after an admin has called their guardian about it.
 - **Admin stats:** admins see how many players there are per position, age group and district at `/stats/`.
-- **Coming next:** trial invitations, and training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
+- **Coming next:** training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
 
 > "Impano" is a working name. Rename it whenever you like.
 
@@ -37,7 +38,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Create the database
-python manage.py makemigrations accounts players scouting videos messaging
+python manage.py makemigrations accounts players scouting videos messaging trials
 python manage.py migrate
 
 # 5. Create an admin account (to verify scouts)
@@ -71,7 +72,7 @@ python manage.py test
 |---|---|
 | Player | Sign up, fill in their football profile, hide or show it from searches |
 | Scout / Academy | Sign up, add their organisation, search and filter players, view profiles |
-| Verified Scout / Academy | Everything above, plus see contact details and message players |
+| Verified Scout / Academy | Everything above, plus see contact details, message players and invite them to trials |
 | Admin | Verify scouts and academies at `/admin/` (tick **Is verified**), record guardians' agreement, see player numbers at `/stats/` |
 
 ### Protecting young players
@@ -82,6 +83,7 @@ Most players on the platform will be under 18, so a few rules are built in from 
 - For under-18 players, scouts see the **guardian's** contact, not the player's.
 - Contact details are shown only to scouts and academies an admin has verified.
 - Scouts can't message an under-18 player until an admin has called the guardian and ticked **Guardian agreed to messages** on the player in `/admin/`. Changing the guardian's name or phone clears the tick.
+- A trial with an under-18 player is only confirmed after an admin has called the guardian and ticked **Guardian agreed to this trial**. In `/admin/`, open **Trial invites** and filter by **Needs a call** to see who to phone.
 - Players can't change their date of birth after saving it, so they can't skip these rules. An admin can correct it in `/admin/`.
 - Every under-18 conversation shows a safety notice, and admins can read all conversations.
 - Players can hide their profile from searches at any time.
@@ -95,6 +97,7 @@ accounts/    custom User model with roles (player, scout, academy), sign up and 
 players/     player profile model, form and pages
 scouting/    scout/academy profile and the player search
 messaging/   conversations between scouts and players
+trials/      trial invitations and answers
 templates/   HTML templates
 static/css/  styles
 ```

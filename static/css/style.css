@@ -439,3 +439,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .btn:focus-visible
 .chat-bubble time { color: var(--muted); }
 .chat-mine { align-self: flex-end; background: var(--green); border-color: var(--green); color: #fff; }
 .chat-mine time { color: #fff; opacity: .85; }
+.trial-card h3 { margin: 0; overflow-wrap: anywhere; }
+.trial-card > p { margin: .5rem 0; overflow-wrap: anywhere; }
+.trial-card .safety-notice { margin-top: .6rem; }
+.trial-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .9rem; }

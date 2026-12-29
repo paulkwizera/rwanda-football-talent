@@ -99,6 +99,7 @@ def conversation(request, pk):
             "thread": thread,
             "form": form,
             "is_recruiter": is_recruiter,
+            "can_invite": is_recruiter and chat.is_open and chat.player.can_be_invited,
             # The same rule as on the player's profile.
             "show_guardian": request.user.is_verified_recruiter and chat.player.is_visible,
         },

@@ -109,6 +109,9 @@ def player_detail(request, pk):
         "can_message": (
             not is_owner and request.user.is_verified_recruiter and player.can_be_messaged
         ),
+        "can_invite": (
+            not is_owner and request.user.is_verified_recruiter and player.can_be_invited
+        ),
         "videos": list(player.videos.all()),
     }
     return render(request, "players/profile_detail.html", context)

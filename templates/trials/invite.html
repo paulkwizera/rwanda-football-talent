@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Invite {{ player.user }} to a trial{% endblock %}
+{% block content %}
+<div class="container section-tight chat-page">
+  <p><a href="{% url 'players:detail' player.pk %}">← Back to profile</a></p>
+  <h1>Invite {{ player.user }} to a trial</h1>
+  {% include "trials/_safety.html" %}
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button type="submit" class="btn">Send invite</button>
+  </form>
+  <p class="muted small">You can't edit an invite after sending it, but you can cancel it and send a new one. To keep players safe, Impano Football admins can read invites.</p>
+</div>
+{% endblock %}

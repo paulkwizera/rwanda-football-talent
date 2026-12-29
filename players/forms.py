@@ -122,6 +122,8 @@ class PlayerProfileForm(forms.ModelForm):
         # The agreement was with the old guardian, so an admin must call again.
         if {"guardian_name", "guardian_phone"} & set(self.changed_data):
             profile.guardian_agreed = False
+            if profile.pk:
+                profile.trial_invites.upcoming().update(guardian_agreed=False)
         for name in IMAGE_FIELDS:
             new_upload = isinstance(self.cleaned_data.get(name), UploadedFile)
             if self.cleaned_data.get(f"remove_{name}") and not new_upload:

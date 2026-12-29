@@ -100,6 +100,11 @@ class PlayerProfile(models.Model):
         return not self.is_minor or self.guardian_agreed
 
     @property
+    def can_be_invited(self):
+        """Trial invites follow the message rules, if the player wants trials."""
+        return self.open_to_trials and self.can_be_messaged
+
+    @property
     def primary_spot(self):
         """(x, y) of the main position on the mini pitch drawn on the profile."""
         return POSITION_SPOTS.get(self.position)

@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "scouting",
     "videos",
     "messaging",
+    "trials",
 ]
 
 MIDDLEWARE = [
@@ -55,6 +56,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "messaging.context_processors.unread_messages",
+                "trials.context_processors.waiting_trials",
             ],
         },
     },
