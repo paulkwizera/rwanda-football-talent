@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Report {{ reported }}{% endblock %}
+{% block content %}
+<div class="container section-tight chat-page">
+  <p><a href="{{ back_url }}">← Back</a></p>
+  <h1>Report {{ reported }}</h1>
+  <div class="notice safety-notice">
+    {% include "includes/icon.html" with name="phone" %}
+    <div><strong>In danger now?</strong> Call the police on <a href="tel:112">112</a> or the child helpline on <a href="tel:116">116</a>. Tell an adult you trust too.</div>
+  </div>
+  <form method="post" class="card">
+    {% csrf_token %}
+    {% include "includes/form_fields.html" %}
+    <button type="submit" class="btn">Send report</button>
+  </form>
+  <p class="muted small">Only Impano Football admins can read this. We won't tell {{ reported }} that you reported them.</p>
+</div>
+{% endblock %}

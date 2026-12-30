@@ -12,6 +12,7 @@
     {% endif %}{% endwith %}
   {% endif %}
   {% include "messaging/_safety.html" %}
+  {% if not is_recruiter %}<p><a href="{% url 'reports:conversation' chat.pk %}" class="report-link">{% include "includes/icon.html" with name="flag" %} Report this account</a></p>{% endif %}
   {% if can_invite %}<a href="{% url 'trials:invite' player.pk %}" class="btn btn-small btn-outline">{% include "includes/icon.html" with name="whistle" %} Invite to a trial</a>{% endif %}
 
   <ol class="chat-thread">

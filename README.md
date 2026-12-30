@@ -9,6 +9,7 @@ A talent platform for young footballers in Rwanda.
 - **Profile views:** players see how many scouts and academies viewed their profile in the last 7 days, but not who.
 - **Messages:** verified scouts and academies can message players, who can reply. Unread messages are counted in the top bar. Players under 18 can only be messaged after an admin has called their guardian and the guardian agreed.
 - **Trial invitations:** verified scouts and academies invite players to a trial with a date and venue, and players accept or decline. For players under 18, the trial is only confirmed after an admin has called their guardian about it.
+- **Reports:** players can report a scout or academy from a conversation or a trial invitation. Admins review every report, and the scout is not told.
 - **Admin stats:** admins see how many players there are per position, age group and district at `/stats/`.
 - **Coming next:** training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
 
@@ -38,7 +39,7 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 4. Create the database
-python manage.py makemigrations accounts players scouting videos messaging trials
+python manage.py makemigrations accounts players scouting videos messaging trials reports
 python manage.py migrate
 
 # 5. Create an admin account (to verify scouts)
@@ -86,6 +87,7 @@ Most players on the platform will be under 18, so a few rules are built in from 
 - A trial with an under-18 player is only confirmed after an admin has called the guardian and ticked **Guardian agreed to this trial**. In `/admin/`, open **Trial invites** and filter by **Needs a call** to see who to phone.
 - Players can't change their date of birth after saving it, so they can't skip these rules. An admin can correct it in `/admin/`.
 - Every under-18 conversation shows a safety notice, and admins can read all conversations.
+- Players can report a scout or academy. In `/admin/`, open **Account reports**: unhandled ones come first, with links to the conversation or trial and to the scout's **Is verified** tick. A report changes nothing until an admin acts on it.
 - Players can hide their profile from searches at any time.
 - Only the training pitch is shown, never a home address.
 
@@ -98,6 +100,7 @@ players/     player profile model, form and pages
 scouting/    scout/academy profile and the player search
 messaging/   conversations between scouts and players
 trials/      trial invitations and answers
+reports/     players' reports about scouts, for admins to review
 templates/   HTML templates
 static/css/  styles
 ```

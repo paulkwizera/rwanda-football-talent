@@ -42,4 +42,5 @@
       {% endif %}
     </div>
   {% endif %}
+  {% if not is_recruiter %}<p><a href="{% url 'reports:trial' invite.pk %}" class="report-link">{% include "includes/icon.html" with name="flag" %} Report this account</a></p>{% endif %}
 </article>

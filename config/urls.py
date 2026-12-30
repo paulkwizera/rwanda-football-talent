@@ -16,6 +16,7 @@ urlpatterns = [
     path("videos/", include("videos.urls")),
     path("messages/", include("messaging.urls")),
     path("trials/", include("trials.urls")),
+    path("reports/", include("reports.urls")),
 ]
 
 if settings.DEBUG:

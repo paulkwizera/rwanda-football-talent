@@ -422,6 +422,10 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .btn:focus-visible
 .stats-table .is-zero > * { color: var(--muted); font-weight: 400; }
 .stats-table .stats-province > * { padding-top: .9rem; color: var(--green); font-weight: 700; }
 
+/* Reports */
+.report-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--danger); font-size: .9rem; }
+.report-link .icon { width: 16px; height: 16px; }
+
 /* Messages */
 .contact-message { margin: 0 0 1rem; }
 .chat-page { max-width: 720px; }
