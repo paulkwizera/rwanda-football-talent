@@ -58,6 +58,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "messaging.context_processors.unread_messages",
                 "trials.context_processors.waiting_trials",
+                "reports.context_processors.open_reports",
             ],
         },
     },

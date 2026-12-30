@@ -9,7 +9,7 @@ A talent platform for young footballers in Rwanda.
 - **Profile views:** players see how many scouts and academies viewed their profile in the last 7 days, but not who.
 - **Messages:** verified scouts and academies can message players, who can reply. Unread messages are counted in the top bar. Players under 18 can only be messaged after an admin has called their guardian and the guardian agreed.
 - **Trial invitations:** verified scouts and academies invite players to a trial with a date and venue, and players accept or decline. For players under 18, the trial is only confirmed after an admin has called their guardian about it.
-- **Reports:** players can report a scout or academy from a conversation or a trial invitation. Admins review every report, and the scout is not told.
+- **Reports:** players can report a scout or academy from a conversation or a trial invitation. Admins see the number of open reports in the top bar and review each one. The scout is not told.
 - **Admin stats:** admins see how many players there are per position, age group and district at `/stats/`.
 - **Coming next:** training trackers (speed, distance). See [ROADMAP.md](ROADMAP.md).
 

@@ -171,3 +171,34 @@ class AdminTests(ReportTestCase):
         self.report_obj.refresh_from_db()
         self.assertIsNone(self.report_obj.reporter)
         self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+class TopBarTests(ReportTestCase):
+    def setUp(self):
+        super().setUp()
+        self.list_url = reverse("admin:reports_accountreport_changelist")
+        for handled in (False, False, True):
+            AccountReport.objects.create(
+                reporter=self.player.user, reported=self.scout,
+                reason=Reason.MONEY, is_handled=handled,
+            )
+
+    def home(self, user):
+        self.client.force_login(user)
+        return self.client.get(reverse("home"))
+
+    def test_admin_sees_how_many_reports_are_open(self):
+        response = self.home(User.objects.create_superuser("boss", password="x"))
+        self.assertContains(response, self.list_url)
+        self.assertContains(response, '2<span class="sr-only"> to review</span>')
+
+    def test_no_number_when_everything_is_handled(self):
+        AccountReport.objects.update(is_handled=True)
+        response = self.home(User.objects.create_superuser("boss", password="x"))
+        self.assertContains(response, self.list_url)
+        self.assertNotContains(response, "to review</span>")
+
+    def test_hidden_from_everyone_who_cannot_open_the_list(self):
+        helper = User.objects.create_user("helper", password="x", is_staff=True)
+        for user in (self.player.user, self.scout, helper):
+            self.assertNotContains(self.home(user), self.list_url)

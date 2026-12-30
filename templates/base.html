@@ -50,6 +50,7 @@
             {% endwith %}
           {% endif %}
           {% if user.is_staff %}<a href="{% url 'stats' %}">Stats</a>{% endif %}
+          {% if user.is_staff and perms.reports.view_accountreport %}<a href="{% url 'admin:reports_accountreport_changelist' %}">{% include "includes/icon.html" with name="flag" %} Reports{% if open_reports %} <span class="nav-count">{{ open_reports }}<span class="sr-only"> to review</span></span>{% endif %}</a>{% endif %}
           <form method="post" action="{% url 'accounts:logout' %}" class="inline">
             {% csrf_token %}
             <button type="submit" class="link-button">Log out</button>
