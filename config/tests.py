@@ -108,3 +108,24 @@ class StatsTests(TestCase):
         response = self.get_stats()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["total"], 0)
+
+    def test_bars_are_scaled_to_the_largest_group(self):
+        for number in range(4):
+            self.add_player(f"st{number}", 16, position="ST", district="gasabo")
+        self.add_player("gk", 13, position="GK", district="rusizi")
+        response = self.get_stats()
+        self.assertEqual(response.context["position_max"], 4)
+        self.assertEqual(response.context["age_max"], 4)
+        # One scale for the whole country, so districts compare across provinces.
+        self.assertEqual(response.context["district_max"], 4)
+        # The largest and the small group, once in each of the three tables.
+        self.assertContains(response, 'style="width: 100%"', count=3)
+        self.assertContains(response, 'style="width: 25%"', count=3)
+
+    def test_every_group_has_a_bar_hidden_from_screen_readers(self):
+        self.add_player("p1", 16)
+        # 8 positions, 5 age groups and 30 districts. Province totals have none.
+        self.assertContains(self.get_stats(), '<span class="bar" aria-hidden="true">', count=43)
+
+    def test_bars_are_empty_with_no_players(self):
+        self.assertContains(self.get_stats(), 'style="width: 0%"', count=43)

@@ -25,6 +25,11 @@ def count_by(players, field):
     return dict(players.order_by().values_list(field).annotate(Count("pk")))
 
 
+def largest(rows):
+    """The biggest count in (label, count) rows: the full width of a table's bars."""
+    return max(count for _, count in rows)
+
+
 @staff_required
 def stats(request):
     """Player numbers for admins. Counts hidden players too, but names nobody."""
@@ -50,6 +55,9 @@ def stats(request):
     if other_ages:
         ages.append(("Other ages", other_ages))
 
+    positions = [(label, by_position.get(code, 0)) for code, label in POSITIONS]
+    district_rows = [row for province in provinces for row in province["districts"]]
+
     return render(
         request,
         "stats.html",
@@ -57,9 +65,12 @@ def stats(request):
             "total": total,
             "visible": visible,
             "hidden": total - visible,
-            "positions": [(label, by_position.get(code, 0)) for code, label in POSITIONS],
+            "positions": positions,
+            "position_max": largest(positions),
             "ages": ages,
+            "age_max": largest(ages),
             "provinces": provinces,
+            "district_max": largest(district_rows),
         },
     )
 

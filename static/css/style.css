@@ -419,6 +419,12 @@ a:focus-visible, button:focus-visible, summary:focus-visible, .btn:focus-visible
 .stats-table td, .stats-table th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .stats-table td { font-weight: 650; }
 .stats-table thead th { font-size: .8rem; color: var(--muted); }
+.stats-table tbody th { width: 45%; }
+.bar-cell { display: flex; align-items: center; justify-content: flex-end; gap: .6rem; }
+.bar { flex: 1; height: 10px; border-radius: 5px; background: var(--green-tint); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 5px; background: var(--green-mid); }
+/* A fixed width keeps every bar on the same scale, whatever the number of digits. */
+.bar-count { min-width: 4ch; }
 .stats-table .is-zero > * { color: var(--muted); font-weight: 400; }
 .stats-table .stats-province > * { padding-top: .9rem; color: var(--green); font-weight: 700; }
 

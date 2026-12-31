@@ -22,7 +22,7 @@
           <thead><tr><th scope="col">Position</th><th scope="col">Players</th></tr></thead>
           <tbody>
             {% for label, count in positions %}
-              <tr{% if not count %} class="is-zero"{% endif %}><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>
+              {% include "includes/stat_row.html" with max=position_max %}
             {% endfor %}
           </tbody>
         </table>
@@ -33,7 +33,7 @@
           <thead><tr><th scope="col">Age group</th><th scope="col">Players</th></tr></thead>
           <tbody>
             {% for label, count in ages %}
-              <tr{% if not count %} class="is-zero"{% endif %}><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>
+              {% include "includes/stat_row.html" with max=age_max %}
             {% endfor %}
           </tbody>
         </table>
@@ -47,7 +47,7 @@
           <tbody>
             <tr class="stats-province"><th scope="rowgroup">{{ province.name }}</th><td>{{ province.total }}</td></tr>
             {% for label, count in province.districts %}
-              <tr{% if not count %} class="is-zero"{% endif %}><th scope="row">{{ label }}</th><td>{{ count }}</td></tr>
+              {% include "includes/stat_row.html" with max=district_max %}
             {% endfor %}
           </tbody>
         {% endfor %}

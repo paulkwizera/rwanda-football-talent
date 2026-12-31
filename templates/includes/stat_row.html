@@ -1,0 +1,4 @@
+<tr{% if not count %} class="is-zero"{% endif %}>
+  <th scope="row">{{ label }}</th>
+  <td><div class="bar-cell"><span class="bar" aria-hidden="true"><span style="width: {% widthratio count max 100 %}%"></span></span><span class="bar-count">{{ count }}</span></div></td>
+</tr>

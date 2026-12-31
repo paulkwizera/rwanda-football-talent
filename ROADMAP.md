@@ -22,7 +22,7 @@ If a day's task feels too big, split it over two days. That's two commits.
 - [x] **Day 11:** Validate links (only YouTube for now) and limit players to 5 videos.
 - [x] **Day 12:** Add a "Has videos" filter to the scout search.
 - [ ] **Day 13:** Allow direct video upload (file field, size limit, mp4 only).
-- [ ] **Day 14:** Write tests for the videos app.
+- [x] **Day 14:** Write tests for the videos app.
 
 ## Week 3: Messaging and trial invitations
 
@@ -43,7 +43,7 @@ If a day's task feels too big, split it over two days. That's two commits.
 - [x] **Day 26:** Add notes on shortlisted players that only the scout can see.
 - [x] **Day 27:** Record profile views and show players "X scouts viewed your profile this week".
 - [x] **Day 28:** Create a simple stats page for admins: players per district, per position, per age.
-- [ ] **Day 29:** Add charts to the stats page.
+- [x] **Day 29:** Add charts to the stats page.
 - [ ] **Day 30:** Add a "Scout visit" log: the date a scout went to watch a player at their pitch.
 
 ## Week 5 and later: Training trackers
